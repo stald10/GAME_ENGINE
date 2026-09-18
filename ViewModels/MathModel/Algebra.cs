@@ -78,6 +78,40 @@ namespace GAMENGINE.ViewModels.MathModel
             return res.y >= 0.0f && res.z >= 0.0f && (res.y + res.z) <= 1.0f;
         }
 
+        public bool IsConvexQuad(Point a, Point b, Point c, Point d) 
+        {
+            //квад невыпуклый
+            var bda = (d - b) % (a - b);
+            var bdc = (d - b) % (c - b);
+            if (bda * bdc >= 0.0f) return false;
+
+            //квад выпуклый
+            var acd = (c - a) % (d - a);
+            var acb = (c - a) % (b - a);
+            return acd * acb < 0.0f;
+        }
+
+        public int PointQuickHull2D(Point a, Point b, Point[] p, int n) 
+        {
+            Vector3 e = b - a, eperp = new Vector3(-e.y,e.x,0);
+            int index = -1;
+            float max = -float.MaxValue, rightMostVal = -float.MaxValue;
+
+            for (int i = 1; i < n; ++i) 
+            {
+                float d = (p[i] - a) * eperp;
+                float r = (p[i] - a) * e;
+                if (d > max || (d == max && r > rightMostVal)) 
+                {
+                    index = i;
+                    max = d;
+                    rightMostVal = r;
+                }
+            }
+
+            return index;
+        }
+
         public Plane ComputePlane(Point a, Point b, Point c) 
         {
             Plane p;
