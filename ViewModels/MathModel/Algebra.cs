@@ -17,15 +17,15 @@ namespace GAMENGINE.ViewModels.MathModel
         public float d;
     }
 
-    public class Algebra
+    public static class Algebra
     {
-        readonly private Algebra? _algebra;
+        //readonly private Algebra? _algebra;
 
-        public Algebra AlgebraSystem { get { return this._algebra!; } }
+        //public Algebra AlgebraSystem { get { return this._algebra!; } }
 
-        public float TriangleArea2D(float x1, float y1, float x2, float y2, float x3, float y3) => (x1-x2)*(y2-y3)-(x2-x3)*(y1-y2);
+        public static float TriangleArea2D(float x1, float y1, float x2, float y2, float x3, float y3) => (x1-x2)*(y2-y3)-(x2-x3)*(y1-y2);
 
-        public void BarycentricArea(Point a, Point b, Point c, Point p, Vector3 res) 
+        public static void BarycentricArea(Point a, Point b, Point c, Point p, Vector3 res) 
         {
             Vector3 m = (b - a) % (c - a);
             float nu, nv, ood;
@@ -54,7 +54,7 @@ namespace GAMENGINE.ViewModels.MathModel
             res.y = nv * ood;
             res.z = 1.0f - res.x - res.y;
         }
-        public void Barycentric(Point a, Point b, Point c, Point p, Vector3 res)
+        public static void Barycentric(Point a, Point b, Point c, Point p, Vector3 res)
         {
             Vector3 v0 = b - a, v1 = c - a, v2 = p - a;
             float d00 = v0 * v0;
@@ -71,14 +71,14 @@ namespace GAMENGINE.ViewModels.MathModel
             } 
         }
 
-        public bool IsPointInTriangle(Point p, Point a, Point b, Point c) 
+        public static bool IsPointInTriangle(Point p, Point a, Point b, Point c) 
         {
             Vector3 res = new Vector3();
             BarycentricArea(a, b, c, p, res);
             return res.y >= 0.0f && res.z >= 0.0f && (res.y + res.z) <= 1.0f;
         }
 
-        public bool IsConvexQuad(Point a, Point b, Point c, Point d) 
+        public static bool IsConvexQuad(Point a, Point b, Point c, Point d) 
         {
             //квад невыпуклый
             var bda = (d - b) % (a - b);
@@ -91,7 +91,8 @@ namespace GAMENGINE.ViewModels.MathModel
             return acd * acb < 0.0f;
         }
 
-        public int PointQuickHull2D(Point a, Point b, Point[] p, int n) 
+        //Поиск максимально удалённой точки от края, выпуклой оболочки
+        public static int FindIndexPointQuickHull2D(Point a, Point b, Point[] p, int n) 
         {
             Vector3 e = b - a, eperp = new Vector3(-e.y,e.x,0);
             int index = -1;
@@ -112,7 +113,9 @@ namespace GAMENGINE.ViewModels.MathModel
             return index;
         }
 
-        public Plane ComputePlane(Point a, Point b, Point c) 
+        
+
+        public static Plane ComputePlane(Point a, Point b, Point c) 
         {
             Plane p;
             var n = (b - a) % (c - a);
