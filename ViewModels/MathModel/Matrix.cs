@@ -1,6 +1,7 @@
 ﻿using GAMENGINE.Models.Math;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -13,7 +14,16 @@ namespace GAMENGINE.ViewModels.MathModel
         float[] _data = new float[9];
         public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
 
-        public void setInverse(IMatrix m)
+        public IMatrix Inverse()
+        {
+            Matrix3 res = new();
+            res.SetInverse(this);
+            return res;
+
+        }
+        public void Invert() => SetInverse(this);
+
+        public void SetInverse(IMatrix m)
         {
             float t4 = m.data[0] * m.data[4];
             float t6 = m.data[0] * m.data[5];
@@ -38,8 +48,6 @@ namespace GAMENGINE.ViewModels.MathModel
             data[6] = (m.data[3] * m.data[7] - m.data[4] * m.data[6]) * t17;
             data[7] = -(m.data[0] * m.data[7] - t12) * t17;
             data[8] = (t4-t8) * t17;
-
-
         }
 
         public static Matrix3 operator *(Matrix3 first, Matrix3 second) 
@@ -75,9 +83,58 @@ namespace GAMENGINE.ViewModels.MathModel
         float[] _data = new float[16];
         public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
 
-        public void setInverse(IMatrix m)
+        public IMatrix Inverse()
         {
-            throw new NotImplementedException();
+            Matrix4 res = new();
+            res.SetInverse(this);
+            return res;
+        }
+
+        public void Invert() => SetInverse(this);
+
+        public void SetInverse(IMatrix m)
+        {
+            float det = data[8] * data[5] * data[2] +
+                data[4] * data[9] * data[2] +
+                data[8] * data[1] * data[6] -
+                data[0] * data[9] * data[6] -
+                data[4] * data[1] * data[10] +
+                data[0] * data[5] * data[10];
+            
+            if (det < 1e-14) return;
+            det = 1.0f / det;
+
+            data[0] = (-m.data[9] * m.data[6] + m.data[5] * m.data[10]) * det;
+            data[4] = (m.data[8] * m.data[6] - m.data[4] * m.data[10]) * det;
+            data[8] = (-m.data[8] * m.data[5] + m.data[4] * m.data[9] * m.data[15]) * det;
+
+            data[1] = (m.data[9] * m.data[2] - m.data[1] * m.data[10]) * det;
+            data[5] = (-m.data[8] * m.data[2] + m.data[0] * m.data[10]) * det;
+            data[9] = (m.data[8] * m.data[1] - m.data[0] * m.data[9] * m.data[15]) * det;
+
+            data[2] = (-m.data[5] * m.data[2] + m.data[1] * m.data[6] * m.data[15]) * det;
+            data[6] = (m.data[4] * m.data[2] - m.data[0] * m.data[6] * m.data[15]) * det;
+            data[10] = (m.data[4] * m.data[1] + m.data[0] * m.data[5] * m.data[15]) * det;
+
+            data[3] = (m.data[9]   * m.data[6]  * m.data[3]
+                       - m.data[5] * m.data[10] * m.data[3]
+                       - m.data[9] * m.data[2]  * m.data[7]
+                       + m.data[1] * m.data[10] * m.data[7]
+                       + m.data[5] * m.data[2]  * m.data[11]
+                       - m.data[1] * m.data[6]  * m.data[11]) * det;
+            data[7] = ( -m.data[8] * m.data[6]  * m.data[3]
+                       + m.data[4] * m.data[10] * m.data[3]
+                       + m.data[8] * m.data[2]  * m.data[7]
+                       - m.data[0] * m.data[10] * m.data[7]
+                       - m.data[4] * m.data[2]  * m.data[11]
+                       + m.data[0] * m.data[6]  * m.data[11]) * det;
+
+            data[11] = ( m.data[8] * m.data[5] * m.data[3]
+                       - m.data[4] * m.data[9] * m.data[3]
+                       - m.data[8] * m.data[1] * m.data[7]
+                       + m.data[0] * m.data[9] * m.data[7]
+                       + m.data[4] * m.data[1] * m.data[11]
+                       - m.data[0] * m.data[5] * m.data[11]) * det;
         }
 
         public static Vector3 operator *(Matrix4 matrix, Vector3 vec) => new Vector3
