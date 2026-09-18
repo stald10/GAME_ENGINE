@@ -10,9 +10,7 @@ namespace GAMENGINE.Models.ControllerAction
     {
         int GetX();
         int GetY();
-
         bool IsLeftMouseBtnPressed();
         bool IsRightMouseBtnPressed();
-
     }
 }

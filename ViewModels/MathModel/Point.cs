@@ -22,8 +22,8 @@ namespace GAMENGINE.ViewModels.MathModel
         public float y { get { return y; } set => y = value; }
         public float z { get { return y; } set => y = value; }
 
-        public static Vector3 operator +(Point p1, Point p2) => new Vector3(vec1.x + vec2.x, vec1.y + vec2.y, vec1.z + vec2.z);
-        public static Vector3 operator -(Point p1, Point p2) => new Vector3(vec1.x - vec2.x, vec1.y - vec2.y, vec1.z - vec2.z);
+        public static Vector3 operator +(Point p1, Point p2) => new Vector3(p1.x + p2.x, p1.y + p2.y, p1.z + p2.z);
+        public static Vector3 operator -(Point p1, Point p2) => new Vector3(p1.x - p2.x, p1.y - p2.y, p1.z - p2.z);
 
     }
 }

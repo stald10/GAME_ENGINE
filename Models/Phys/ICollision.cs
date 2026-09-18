@@ -13,5 +13,6 @@ namespace GAMENGINE.Models.Phys
 
     public interface ICollision
     {
+
     }
 }

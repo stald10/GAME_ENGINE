@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GAMENGINE.ViewModels.MathModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -11,7 +12,11 @@ namespace GAMENGINE.Models.Math
     public interface  IMatrix 
     {
         Span<float> data { get; set; }
-        void setInverse(IMatrix m);
+        void SetInverse(IMatrix m);
+
+        IMatrix Inverse();
+
+        void Invert();
     }
 
 }

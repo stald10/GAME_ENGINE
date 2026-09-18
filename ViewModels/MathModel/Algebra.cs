@@ -19,10 +19,6 @@ namespace GAMENGINE.ViewModels.MathModel
 
     public static class Algebra
     {
-        //readonly private Algebra? _algebra;
-
-        //public Algebra AlgebraSystem { get { return this._algebra!; } }
-
         public static float TriangleArea2D(float x1, float y1, float x2, float y2, float x3, float y3) => (x1-x2)*(y2-y3)-(x2-x3)*(y1-y2);
 
         public static void BarycentricArea(Point a, Point b, Point c, Point p, Vector3 res) 
