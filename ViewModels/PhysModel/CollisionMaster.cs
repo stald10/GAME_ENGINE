@@ -98,14 +98,10 @@ namespace GAMENGINE.ViewModels.PhysModel
 
     #endregion
 
-    public class CollisionMaster
+    public static class CollisionMaster
     {
-        readonly private CollisionMaster? _collsion;
-
-        public CollisionMaster CollisionSystem { get { return this._collsion!; } }
-
         //Поиск самой удалённой/близкой точки, для построения коллизии
-        public void ExtremumPointsAlongDirection(Vector3 dir, Point[] pt, int n, int imin, int imax)
+        static public void ExtremumPointsAlongDirection(Vector3 dir, Point[] pt, int n, int imin, int imax)
         {
             float minproj = float.MaxValue, maxproj = -float.MaxValue;
             for (int i = 0; i < n; i++)

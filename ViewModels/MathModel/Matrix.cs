@@ -5,6 +5,7 @@ using System.Data;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace GAMENGINE.ViewModels.MathModel
@@ -13,6 +14,19 @@ namespace GAMENGINE.ViewModels.MathModel
     {
         float[] _data = new float[9];
         public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
+
+        public void SetOrientation(Quaternion q) 
+        {
+            data[0] = 1 - (2*q.j*q.j + 2*q.k*q.k);
+            data[1] = 2 * (q.i*q.j + q.k*q.r);
+            data[2] = 2 * (q.i*q.k - q.j*q.r);
+            data[3] = 2 * (q.i*q.j - q.k*q.r);
+            data[4] = 1 - 2 * (q.i*q.i + q.k*q.k);
+            data[5] = 2 * (q.j * q.k + q.i * q.r);
+            data[6] = 2 * (q.i * q.k + q.j * q.r);
+            data[7] = 2 * (q.j * q.k - q.i * q.r);
+            data[8] = 1 - 2 * (q.i * q.i + q.j * q.j);
+        }
 
         public IMatrix Inverse()
         {
@@ -82,6 +96,45 @@ namespace GAMENGINE.ViewModels.MathModel
     {
         float[] _data = new float[16];
         public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
+
+        public Vector3 TransformInverse(Vector3 vec) 
+        {
+            var tmp = vec;
+            tmp.x -= data[3];
+            tmp.y -= data[7];
+            tmp.z -= data[11];
+            return new Vector3(
+                tmp.x * data[0] +
+                tmp.y * data[4] +
+                tmp.z * data[8],
+
+                tmp.x * data[1] +
+                tmp.y * data[5] +
+                tmp.z * data[9],
+
+                tmp.x * data[2]+
+                tmp.y * data[6]+
+                tmp.z * data[10]);
+        }
+
+
+        public void SetOrientation(Quaternion q, Vector3 pos) 
+        {
+            data[0] = 1 - 2 * (q.j * q.j + q.k * q.k);
+            data[1] = 2 * (q.i * q.j + q.k * q.r);
+            data[2] = 2 * (q.i * q.k - q.j * q.r);
+            data[3] = pos.x;
+
+            data[4] = 2 * (q.i * q.j - q.k * q.r);
+            data[5] = 1 - 2 * (q.i * q.i + q.k * q.k);
+            data[6] = 2 * (q.j * q.k + q.i * q.r);
+            data[7] = pos.y;
+
+            data[8] = 2 * (q.i * q.k + q.j * q.r);
+            data[9] = 2 * (q.j * q.k - q.i * q.r);
+            data[10] = 1 - 2 * (q.i * q.i + q.j * q.j);
+            data[11] = pos.z;
+        }
 
         public IMatrix Inverse()
         {
