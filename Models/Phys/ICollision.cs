@@ -6,8 +6,12 @@ using System.Threading.Tasks;
 
 namespace GAMENGINE.Models.Phys
 {
+    public interface IAABB 
+    {
+        static abstract bool IntersectAABB(IAABB a);
+    }
+
     public interface ICollision
     {
-
     }
 }

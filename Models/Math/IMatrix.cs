@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace GAMENGINE.Models.Math
 {
-    internal interface IMatrix
+
+    public interface  IMatrix 
     {
+        Span<float> data { get; set; }
     }
+
 }
