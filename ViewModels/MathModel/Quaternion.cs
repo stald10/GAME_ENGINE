@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace GAMENGINE.ViewModels.MathModel
 {
-    public class Quaternion
+    public struct Quaternion
     {
 
         public float r { get; set; }
@@ -58,6 +58,7 @@ namespace GAMENGINE.ViewModels.MathModel
                 q.i * mult.j - q.j * mult.i;
         }
 
+        //θ' = θ + (δt)/2*wθ
         public void AddScaledVector(Vector3 vec,float scale) 
         {
             Quaternion q = new Quaternion(0, vec.x*scale, vec.y*scale, vec.z*scale);
@@ -67,14 +68,11 @@ namespace GAMENGINE.ViewModels.MathModel
             j += q.j * 0.5f;
             k += q.k * 0.5f;
         }
-
+        //θ' = θ + 1/2*Δθ*θ
         public void RotateByVector(Vector3 vec) 
         {
             Quaternion q = new Quaternion(0,vec.x,vec.y,vec.z);
-            r *= q.r;
-            i *= q.i;
-            j *= q.j;
-            k *= q.k;
+            this *= q;
         }
 
     }
