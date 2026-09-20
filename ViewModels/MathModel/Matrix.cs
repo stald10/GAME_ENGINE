@@ -28,6 +28,26 @@ namespace GAMENGINE.ViewModels.MathModel
             data[8] = 1 - 2 * (q.i * q.i + q.j * q.j);
         }
 
+        void SetTranspose(IMatrix m) 
+        {
+            data[0] = m.data[0];
+            data[1] = m.data[3];
+            data[2] = m.data[6];
+            data[3] = m.data[1];
+            data[4] = m.data[4];
+            data[5] = m.data[7];
+            data[6] = m.data[2];
+            data[7] = m.data[5];
+            data[8] = m.data[8];
+        }
+
+        public IMatrix Transpose() 
+        {
+            Matrix3 res = new();
+            res.SetTranspose(this);
+            return res;
+        }
+
         public IMatrix Inverse()
         {
             Matrix3 res = new();
@@ -96,6 +116,41 @@ namespace GAMENGINE.ViewModels.MathModel
     {
         float[] _data = new float[16];
         public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
+
+
+        public Vector3 TransformDirection(Vector3 vec) 
+        {
+            return new Vector3(
+                vec.x * data[0] +
+                vec.y * data[1] +
+                vec.z * data[2],
+
+                vec.x * data[4] +
+                vec.y * data[5] +
+                vec.z * data[6],
+
+                vec.x * data[8] +
+                vec.y * data[9] +
+                vec.z * data[10]
+                );
+        }
+
+        public Vector3 TransformInveseDirection(Vector3 vec) 
+        {
+            return new Vector3(
+                vec.x * data[0] +
+                vec.y * data[4] +
+                vec.z * data[8],
+
+                vec.x * data[1] +
+                vec.y * data[5] +
+                vec.z * data[9],
+
+                vec.x * data[2] +
+                vec.y * data[6] +
+                vec.z * data[10]
+                );
+        }
 
         public Vector3 TransformInverse(Vector3 vec) 
         {
