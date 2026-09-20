@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using System;
+using System.Collections.ObjectModel;
 
 namespace GAMENGINE
 {
@@ -17,6 +18,7 @@ namespace GAMENGINE
             => AppBuilder.Configure<App>()
                 .UsePlatformDetect()
                 .WithInterFont()
+                .With(new Win32PlatformOptions { RenderingMode = new Collection<Win32RenderingMode> { Win32RenderingMode.AngleEgl } })
                 .LogToTrace();
     }
 }

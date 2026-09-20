@@ -8,13 +8,10 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="GAMENGINE">
-
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel/>
-    </Design.DataContext>
-
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
+         <Grid RowDefinitions="*,*">
+           <Grid Grid.Row="0"
+           ColumnDefinitions="*,*">
+             <ContentControl Grid.Column="0" x:Name="MyContentControlDirectX"/>
+           </Grid>
+         </Grid>
 </Window>

@@ -1,12 +1,35 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using GAMENGINE.ViewModels.Graphics;
+using System;
 
 namespace GAMENGINE.Views
 {
+
     public partial class MainWindow : Window
     {
+        private SilkHostDirectX _silkHostDirectX;
+        private IDisposable _renderTimerDirectX;
+
         public MainWindow()
         {
             InitializeComponent();
+
+            _silkHostDirectX = new SilkHostDirectX();
+            _renderTimerDirectX = DispatcherTimer.Run(() =>
+            {
+                _silkHostDirectX.Render();
+                return true;
+            }, TimeSpan.FromSeconds(1.0 / 60.0));
+
+            MyContentControlDirectX.Content = _silkHostDirectX;
+        }
+        protected override void OnClosed(EventArgs e)
+        {
+            _renderTimerDirectX?.Dispose();
+            base.OnClosed(e);
         }
     }
 }
