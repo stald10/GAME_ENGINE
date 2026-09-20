@@ -15,18 +15,11 @@ namespace GAMENGINE.ViewModels.Graphics
 
         protected override IPlatformHandle CreateNativeControlCore(IPlatformHandle parent)
         {
-            // 获取父窗口句柄
             var parentHandle = parent.Handle;
-
-            // 创建 Silk.NET 控件
             _silkControlDirectX = new SilkControlDirectX();
-
-            // 获取子窗口句柄（需要扩展方法）
             var childHandle = _silkControlDirectX._glfwNativeWindow?.Win32?.Hwnd;
 
             //Console.WriteLine(childHandle.ToString());
-
-            // 根据平台返回句柄
             return GetPlatformHandle((nint)childHandle);
         }
 
