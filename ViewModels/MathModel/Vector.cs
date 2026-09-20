@@ -13,16 +13,33 @@ namespace GAMENGINE.ViewModels.MathModel
 {
     public class Vector3 : IVector
     {
+
+        float[] _data = new float[3];
+
         public Vector3() {
             x = 0; y = 0; z = 0;
+            _data[0] = x;
+            _data[1] = y;
+            _data[2] = z;
         }
         public Vector3(float _x, float _y, float _z) {
             x = _x; y = _y; z = _z;
+            _data[0] = x;
+            _data[1] = y;
+            _data[2] = z;
         }
         public float x { get { return x; } set => x = value; }
         public float y { get { return y; } set => y = value; }
         public float z { get { return y; } set => y = value; }
         private float pad { get { return pad; } set => pad = value; }
+
+        public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
+
+        public float this[int i]
+        {
+            get => data[i];
+            set => data[i] = value;
+        }
 
         public void Invert() {
             x = -x;

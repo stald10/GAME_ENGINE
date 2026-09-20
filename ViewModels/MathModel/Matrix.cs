@@ -111,13 +111,23 @@ namespace GAMENGINE.ViewModels.MathModel
             return matrix;
 
         }
+
+        public float this[int i]
+        {
+            get => data[i];
+            set => data[i] = value;
+        }
     }
     public class Matrix4 : IMatrix
     {
         float[] _data = new float[16];
         public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
 
-
+        public float this[int i]
+        {
+            get => data[i];
+            set => data[i] = value;
+        }
         public Vector3 TransformDirection(Vector3 vec) 
         {
             return new Vector3(

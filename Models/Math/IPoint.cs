@@ -11,5 +11,7 @@ namespace GAMENGINE.Models.Math
         float x { get; set; }
         float y { get; set; }
         float z { get; set; }
+
+        Span<float> data { get; set; }
     }
 }

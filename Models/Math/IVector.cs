@@ -13,6 +13,8 @@ namespace GAMENGINE.Models.Math
         float y { get; set; }
         float z { get; set; }
         extern private float pad { get; set; }
+
+        Span<float> data { get; set; }
         void Invert();
 
         float Magnitude();

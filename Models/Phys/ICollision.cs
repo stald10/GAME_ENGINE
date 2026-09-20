@@ -11,6 +11,11 @@ namespace GAMENGINE.Models.Phys
         static abstract bool IntersectAABB(IAABB a);
     }
 
+    public interface ISphere 
+    {
+        static abstract bool IntersectSphere(ISphere a);
+    }
+
     public interface ICollision
     {
 
