@@ -21,11 +21,12 @@
                HorizontalAlignment="Stretch"
                VerticalAlignment="Stretch"/>
         <Grid>
-            <Grid ColumnDefinitions="50,*,400" RowDefinitions="70,*,70">
+            <Image Source="{Binding ImageWindowRama}"/>
+            <Grid ColumnDefinitions="50,*,395" RowDefinitions="70,*,68">
                 <ContentControl  Grid.Column="1" Grid.Row="1" x:Name="MyContentControlDirectX" ZIndex="1"/>
             </Grid>
         </Grid>
     </Panel>
 
-   
+
 </Window>

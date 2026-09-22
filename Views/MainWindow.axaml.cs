@@ -33,16 +33,5 @@ namespace GAMENGINE.Views
             base.OnClosed(e);
         }
 
-        protected override void OnOpened(EventArgs e)
-        {
-
-            base.OnOpened(e);
-
-            var overlay = new TransparentWindow();
-
-            overlay.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            overlay.Show(this);
-
-        }
     }
 }

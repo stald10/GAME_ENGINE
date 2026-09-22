@@ -347,7 +347,7 @@ public class SilkControlDirectX : IDisposable
         ComPtr<ID3D11RenderTargetView> renderTargetView = default;
         SilkMarshal.ThrowHResult(device.CreateRenderTargetView(framebuffer, null, ref renderTargetView));
 
-        var backgroundColour = new[] { 0.0f, 0.5f, 0.5f, 1.0f };
+        var backgroundColour = new[] { 0.98f, 0.22f, 0.25f, 1.0f };
 
         // Clear the render target to be all black ahead of rendering.
         deviceContext.ClearRenderTargetView(renderTargetView, ref backgroundColour[0]);
