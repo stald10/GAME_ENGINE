@@ -11,6 +11,8 @@ using Silk.NET.Windowing.Glfw;
 using Silk.NET.Direct3D.Compilers;
 using Silk.NET.DXGI;
 using System.Runtime.CompilerServices;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 using Avalonia.Controls;
 using Silk.NET.OpenGL;
 using SkiaSharp;

@@ -3,15 +3,29 @@
         xmlns:vm="using:GAMENGINE.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
         x:Class="GAMENGINE.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="True"
+        Width="1920"
+        Height="1080"
+        CanResize="False"
         Icon="/Assets/avalonia-logo.ico"
         Title="GAMENGINE">
-         <Grid RowDefinitions="*,*">
-           <Grid Grid.Row="0"
-           ColumnDefinitions="*,*">
-             <ContentControl Grid.Column="0" x:Name="MyContentControlDirectX"/>
-           </Grid>
-         </Grid>
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+    <Panel>
+        <Image Source="{Binding ImageBackground}"
+               Stretch="UniformToFill"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch"/>
+        <Grid>
+            <Grid ColumnDefinitions="50,*,400" RowDefinitions="70,*,70">
+                <ContentControl  Grid.Column="1" Grid.Row="1" x:Name="MyContentControlDirectX" ZIndex="1"/>
+            </Grid>
+        </Grid>
+    </Panel>
+
+   
 </Window>
