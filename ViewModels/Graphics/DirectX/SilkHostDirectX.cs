@@ -6,7 +6,7 @@ using Silk.NET.Maths;
 using Silk.NET.Windowing;
 using System;
 
-namespace GAMENGINE.ViewModels.Graphics
+namespace GAMENGINE.ViewModels.Graphics.DirectX
 {
     public class SilkHostDirectX : NativeControlHost
     {

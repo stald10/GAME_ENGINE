@@ -119,6 +119,8 @@ namespace GAMENGINE.ViewModels.PhysModel
         {
             var _b = (Sphere)b;
             Vector3 d = _sphere!.c - _b.c;
+
+
             float dist2 = d * d;
             float rad = _sphere.r + _b.r;
             return dist2 <= rad * rad;

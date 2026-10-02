@@ -15,8 +15,6 @@ namespace GAMENGINE.Models.ControllerAction
         Delete, Backspace, Enter, Shift, Space,
         Esc
     }
-
-
     public interface IKeyboard
     {
 
