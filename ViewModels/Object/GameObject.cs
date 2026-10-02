@@ -1,6 +1,8 @@
 ﻿using GAMENGINE.Models.Math;
+using GAMENGINE.Models.Phys;
 using GAMENGINE.ViewModels.Graphics;
 using GAMENGINE.ViewModels.MathModel;
+using GAMENGINE.ViewModels.PhysModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,47 +13,48 @@ namespace GAMENGINE.ViewModels.Object
 {
     public class GameObject
     {
-        IVector Position    { get; set; }
-        IVector Size        { get; set; }
-        IVector Velocity    { get; set; }
-        IVector Color       { get; set; }
-
-        float Rotation { get; set; }
-        bool IsSolid { get; set; }
-        bool IsDestroy { get; set; }
-
+        public Vector2 Position    { get; set; }
+        public Vector2 Size        { get; set; }
+        public Vector2 Velocity    { get; set; }
+        public Vector3 Color       { get; set; }
+        public float Rotation { get; set; }
+        public bool IsSolid { get; set; }
+        public bool IsDestroy { get; set; }
+        ICollision TypeCollision { get; set; }
         Texture2D Sprite;
-
         public GameObject() 
         {
-            Position    = new Vector2();   
-            Size        = new Vector2(1,1);
-            Velocity    = new Vector2();
-            Color       = new Vector3(1,1,1);
-            Rotation    = 0;
-            IsSolid     = false;
-            IsDestroy   = false;
+            Position        = new Vector2();   
+            Size            = new Vector2(1,1);
+            Velocity        = new Vector2();
+            Color           = new Vector3(1,1,1);
+            Rotation        = 0;
+            IsSolid         = false;
+            IsDestroy       = false;
+            TypeCollision   = null;
             //Sprite = new();
         }
         public GameObject(
-            IVector     _position,
-            IVector     _size,
-            IVector     _velocity,
-            IVector     _color,
+            Vector2     _position,
+            Vector2     _size,
+            Vector2     _velocity,
+            Vector3     _color,
             float       _rotation,
+            Texture2D   _sprite,
             bool        _isSolid,
             bool        _isDestroy,
-            Texture2D   _sprite
+            ICollision  _collision
             ) 
         {
-            Position    = _position;
-            Size        = _size;
-            Velocity    = _velocity;
-            Color       = _color;
-            Rotation    = _rotation;
-            IsSolid     = _isSolid;
-            IsDestroy   = _isDestroy;
-            Sprite      = _sprite;
+            Position        = _position;
+            Size            = _size;
+            Velocity        = _velocity;
+            Color           = _color;
+            Rotation        = _rotation;
+            IsSolid         = _isSolid;
+            IsDestroy       = _isDestroy;
+            Sprite          = _sprite;
+            TypeCollision   = _collision;
         }
 
         public void Draw(SpriteRender renderer) => renderer.DrawSprite(Sprite,Position,Size,Rotation,Color);

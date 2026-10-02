@@ -20,10 +20,12 @@ namespace GAMENGINE.ViewModels.Graphics
         }
 
         private void InitRenderData(float[] vertices) {
+
         }
 
         public void DrawSprite(Texture2D texture, IVector pos, IVector size, float rotate, IVector color) 
         {
+
         }
 
     }
