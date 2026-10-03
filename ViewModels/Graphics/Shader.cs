@@ -1,5 +1,5 @@
-﻿using GAMENGINE.Models;
-using GAMENGINE.Models.Math;
+﻿using GAMENGINE.Models.Interface;
+using GAMENGINE.Models.Interface.Math;
 using Silk.NET.OpenGL;
 using SixLabors.ImageSharp.ColorProfiles;
 using System;

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GAMENGINE.ViewModels.MathModel
+namespace GAMENGINE.Models.MathModel
 {
     public struct Quaternion
     {

@@ -1,11 +1,11 @@
-﻿using GAMENGINE.Models.Math;
+﻿using GAMENGINE.Models.Interface.Math;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GAMENGINE.Models
+namespace GAMENGINE.Models.Interface
 {
     public interface IShader
     {

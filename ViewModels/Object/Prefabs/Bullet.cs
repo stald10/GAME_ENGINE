@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using GAMENGINE.ViewModels.MathModel;
 using System.Text;
 using System.Threading.Tasks;
 using GAMENGINE.ViewModels.Graphics;
 using System.Reflection.PortableExecutable;
+using GAMENGINE.Models.MathModel;
+using GAMENGINE.ViewModels.Object;
+using GAMENGINE.Models.PhysModel;
 
 namespace GAMENGINE.ViewModels.Object.Prefabs
 {
@@ -20,7 +22,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
         }
 
         public Bullet(Vector2 pos, float rad, Vector2 velocity, Texture2D sprite) :
-            base(pos,new Vector2(rad*2.0f,rad*2.0f),velocity,new Vector3(1,1,1),0,sprite,true,false)
+            base(pos,new Vector2(rad*2.0f,rad*2.0f),velocity,new Vector3(1,1,1),0,sprite,true,false, new Sphere(new Point(0,0,0),1))
         {
             Radius = rad;
         }

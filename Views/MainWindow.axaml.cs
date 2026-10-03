@@ -50,5 +50,9 @@ namespace GAMENGINE.Views
             base.OnClosed(e);
         }
 
+        private void MyContentControlDirectX_PointerPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+        {
+
+        }
     }
 }

@@ -1,5 +1,5 @@
 ﻿using Avalonia.Controls.Templates;
-using GAMENGINE.Models.Math;
+using GAMENGINE.Models.Interface.Math;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GAMENGINE.ViewModels.MathModel
+namespace GAMENGINE.Models.MathModel
 {
     public class Vector3 : IVector
     {

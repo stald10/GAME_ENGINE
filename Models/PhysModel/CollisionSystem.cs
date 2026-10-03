@@ -1,6 +1,6 @@
-﻿using GAMENGINE.Models.Math;
-using GAMENGINE.Models.Phys;
-using GAMENGINE.ViewModels.MathModel;
+﻿using GAMENGINE.Models.Interface.Phys;
+using GAMENGINE.Models.Interface.Math;
+using GAMENGINE.Models.MathModel;
 using Silk.NET.Direct3D11;
 using Silk.NET.Vulkan;
 using System;
@@ -11,10 +11,10 @@ using System.Runtime.Intrinsics.X86;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GAMENGINE.ViewModels.PhysModel
+namespace GAMENGINE.Models.PhysModel
 {
     #region R = {(x,y,z) | min.x <= x <= max.x,min.y <= y <= max.y,min.z <= z <= max.z,}
-    public class AABB1 : IAABB
+    public class AABB1 : ICollider
     {
         static private AABB1? _aabb;
         public Point min { get; set; }
@@ -26,7 +26,7 @@ namespace GAMENGINE.ViewModels.PhysModel
             max = _max;
             _aabb = this;
         }
-        static public bool IntersectAABB(IAABB b)
+        static public bool Intersect(ICollider b)
         {
             var _b = (AABB1)b;
             if (_aabb!.max.x < _b.min.x || _aabb.min.x > _b.max.x) return false;
@@ -38,7 +38,7 @@ namespace GAMENGINE.ViewModels.PhysModel
     #endregion
 
     #region R = {(x,y,z) | min.x <= x <= min.x+dx, min.y <= y <= min.y+dy,min.z <= z <= min.z+dz,}
-    public class AABB2 : IAABB
+    public class AABB2 : ICollider
     {
         static private AABB2? _aabb;
         public Point min;
@@ -50,7 +50,7 @@ namespace GAMENGINE.ViewModels.PhysModel
             _aabb = this;
         }
 
-        public static bool IntersectAABB(IAABB b)
+        public static bool Intersect(ICollider b)
         {
             var _b = (AABB2)b;
             float t;
@@ -64,7 +64,7 @@ namespace GAMENGINE.ViewModels.PhysModel
 
     #region R = {(x,y,z) | |c.x - x|<=rx, |c.y - y|<=ry, |c.z - z| <= rz}
 
-    public class AABB3 : IAABB
+    public class AABB3 : ICollider
     {
         static private AABB3? _aabb;
         public Point c;
@@ -75,7 +75,7 @@ namespace GAMENGINE.ViewModels.PhysModel
             r = _r;
             _aabb = this;
         }
-        public static bool IntersectAABB(IAABB b)
+        public static bool Intersect(ICollider b)
         {
             var _b = (AABB3)b;
             if (MathF.Abs(_aabb!.c.x - _b.c.x) > (_aabb.r[0] + _b.r[0])) return false;
@@ -83,7 +83,7 @@ namespace GAMENGINE.ViewModels.PhysModel
             if (MathF.Abs(_aabb.c.z - _b.c.z) > (_aabb.r[2] + _b.r[2])) return false;
             return true;
         }
-        public static bool IntersectOptimizeAABB(IAABB b)
+        public static bool IntersectOptimizeAABB(ICollider b)
         {
             var _b = (AABB3)b;
             float r;
@@ -102,7 +102,7 @@ namespace GAMENGINE.ViewModels.PhysModel
 
     #region R = {(x,y,z) | (x-c.x)^2 + (y-c.y)^2 + (z-c.z)^2 <= r^2}
 
-    public class Sphere : ISphere
+    public class Sphere : ICollider
     {
         public Point c;
         public float r;
@@ -115,7 +115,7 @@ namespace GAMENGINE.ViewModels.PhysModel
             _sphere = this;
         }
 
-        public static bool IntersectSphere(ISphere b)
+        public static bool Intersect(ICollider b)
         {
             var _b = (Sphere)b;
             Vector3 d = _sphere!.c - _b.c;

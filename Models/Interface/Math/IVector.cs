@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Numerics;
 
-namespace GAMENGINE.Models.Math
+namespace GAMENGINE.Models.Interface.Math
 {
     public interface IVector
     {

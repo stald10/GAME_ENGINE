@@ -1,4 +1,4 @@
-﻿using GAMENGINE.Models.Math;
+﻿using GAMENGINE.Models.Interface.Math;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace GAMENGINE.ViewModels.MathModel
+namespace GAMENGINE.Models.MathModel
 {
     public class Matrix3 : IMatrix
     {

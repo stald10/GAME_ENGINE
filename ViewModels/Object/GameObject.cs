@@ -1,8 +1,8 @@
-﻿using GAMENGINE.Models.Math;
-using GAMENGINE.Models.Phys;
+﻿using GAMENGINE.Models.Interface.Phys;
+using GAMENGINE.Models.Interface.Math;
+using GAMENGINE.Models.MathModel;
 using GAMENGINE.ViewModels.Graphics;
-using GAMENGINE.ViewModels.MathModel;
-using GAMENGINE.ViewModels.PhysModel;
+using GAMENGINE.Models.PhysModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +20,7 @@ namespace GAMENGINE.ViewModels.Object
         public float Rotation { get; set; }
         public bool IsSolid { get; set; }
         public bool IsDestroy { get; set; }
-        ICollision TypeCollision { get; set; }
+        ICollider TypeCollision { get; set; }
         Texture2D Sprite;
         public GameObject() 
         {
@@ -43,7 +43,7 @@ namespace GAMENGINE.ViewModels.Object
             Texture2D   _sprite,
             bool        _isSolid,
             bool        _isDestroy,
-            ICollision  _collision
+            ICollider  _collision
             ) 
         {
             Position        = _position;

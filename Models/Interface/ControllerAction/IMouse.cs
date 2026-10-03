@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GAMENGINE.Models.ControllerAction
+namespace GAMENGINE.Models.Interface.ControllerAction
 {
     public interface IMouse
     {

@@ -1,5 +1,5 @@
-﻿using GAMENGINE.Models.Math;
-using GAMENGINE.ViewModels.MathModel;
+﻿using GAMENGINE.Models.Interface.Math;
+using GAMENGINE.Models.MathModel;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using System;

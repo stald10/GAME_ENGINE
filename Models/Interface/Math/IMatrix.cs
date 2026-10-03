@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GAMENGINE.Models.Math
+namespace GAMENGINE.Models.Interface.Math
 {
 
     public interface  IMatrix 

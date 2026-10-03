@@ -1,4 +1,4 @@
-﻿using GAMENGINE.Models;
+﻿using GAMENGINE.Models.Interface;
 using HarfBuzzSharp;
 using Silk.NET.OpenGL;
 using System;
