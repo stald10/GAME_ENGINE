@@ -100,12 +100,19 @@ namespace GAMENGINE.ViewModels.Graphics
         {
 
 
+            Span<float> matrixArr = new float[] {
+                matrix.M11, matrix.M12, matrix.M13, matrix.M14,
+                matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+                matrix.M31, matrix.M32, matrix.M33, matrix.M34,
+                matrix.M41, matrix.M42, matrix.M43, matrix.M44
+            };
+
             //Span<float> mat = matrix.data;
             if (useShader) Use();
-            ReadOnlySpan<Matrix4X4<float>> matrixSpan = System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref matrix, 1);
-            ReadOnlySpan<float> floatSpan = System.Runtime.InteropServices.MemoryMarshal.Cast<Matrix4X4<float>, float>(matrixSpan);
+            //ReadOnlySpan<Matrix4X4<float>> matrixSpan = System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref matrix, 1);
+            //ReadOnlySpan<float> floatSpan = System.Runtime.InteropServices.MemoryMarshal.Cast<Matrix4X4<float>, float>(matrixSpan);
 
-            gl.UniformMatrix4(gl.GetUniformLocation(ID, name), 1, false, floatSpan);
+            gl.UniformMatrix4(gl.GetUniformLocation(ID, name), 1, false, matrixArr);
 
 
         }
