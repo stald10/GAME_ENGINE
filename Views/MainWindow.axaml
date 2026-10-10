@@ -3,6 +3,7 @@
         xmlns:vm="using:GAMENGINE.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:GAMENGINE.ViewModels="clr-namespace:GAMENGINE.ViewModels"
         mc:Ignorable="d" d:DesignWidth="1920" d:DesignHeight="1080"
         x:Class="GAMENGINE.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -23,7 +24,7 @@
         <Grid>
             <Image Source="{Binding ImageWindowRama}"/>
             <Grid ColumnDefinitions="50,*,395" RowDefinitions="70,*,68">
-                <ContentControl Grid.Column="1" Grid.Row="1" x:Name="MyContentControlOpenGL" ZIndex="1" PointerPressed="MyContentControlDirectX_PointerPressed"/>
+                <GAMENGINE.ViewModels:SilkWindow Grid.Column="1" Grid.Row="1"/>
             </Grid>
         </Grid>
     </Panel>

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace GAMENGINE.ViewModels.Graphics
 {
-    public class Texture2D : ITexture
+    public class Texture2D : ITexture , IDisposable
     {
         readonly private GL? gl;
         private uint _handle;
@@ -43,6 +43,8 @@ namespace GAMENGINE.ViewModels.Graphics
         }
 
 
+
+
         public void Bind()
         {
             gl.BindTexture(GLEnum.Texture2D, ID);
@@ -54,13 +56,19 @@ namespace GAMENGINE.ViewModels.Graphics
             Height = height;
 
             gl.BindTexture(GLEnum.Texture2D, ID);
+            gl.PixelStore(GLEnum.UnpackAlignment, 1);
             gl.TexImage2D(GLEnum.Texture2D, 0, (int)InternalFormat, width, height, 0, ImageFormat, GLEnum.UnsignedByte, data);
-            gl.TexParameterI(GLEnum.Texture2D, GLEnum.TextureWrapS, (int)WrapS);
-            gl.TexParameterI(GLEnum.Texture2D, GLEnum.TextureWrapT, (int)WrapT);
-            gl.TexParameterI(GLEnum.Texture2D, GLEnum.TextureMinFilter, (int)FilterMin);
-            gl.TexParameterI(GLEnum.Texture2D, GLEnum.TextureMagFilter, (int)FilterMax);
+            gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureWrapS, (int)WrapS);
+            gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureWrapT, (int)WrapT);
+            gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureMinFilter, (int)FilterMin);
+            gl.TexParameter(GLEnum.Texture2D, GLEnum.TextureMagFilter, (int)FilterMax);
 
             gl.BindTexture(GLEnum.Texture2D, 0);
+        }
+
+        public void Dispose()
+        {
+            gl.DeleteTexture(ID);
         }
     }
 }

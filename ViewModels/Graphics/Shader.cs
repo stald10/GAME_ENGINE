@@ -1,17 +1,19 @@
 ﻿using GAMENGINE.Models.Interface;
 using GAMENGINE.Models.Interface.Math;
+using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using SixLabors.ImageSharp.ColorProfiles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace GAMENGINE.ViewModels.Graphics
 {
-    public class Shader : IShader
+    public class Shader : IShader, IDisposable
     {
 
         readonly private GL? gl;
@@ -57,21 +59,26 @@ namespace GAMENGINE.ViewModels.Graphics
             if (!string.IsNullOrEmpty(geometrySource)) gl.DeleteShader(gShader);
         }
 
+        public void Dispose()
+        {
+            gl.DeleteProgram(ID);
+        }
+
         public void IsCompileErrors(uint obj, string type)
         {
             string infoLog;
             if (type != "PROGRAM")
             {
-                gl.GetShader(obj, GLEnum.CompileStatus);
+                gl.GetShader(obj, GLEnum.CompileStatus, out int succes);
                 gl.GetShaderInfoLog(obj, out infoLog);
-                if (string.IsNullOrEmpty(infoLog))
+                if (succes == 0 || !string.IsNullOrEmpty(infoLog))
                     Console.WriteLine($"ОШИБКА| ТИП - ШЕЙДЕР/КОМПИЛЯИЯ. ГДЕ ПРОИЗОШЛО:{type} \n {infoLog}");
             }
             else 
             {
-                gl.GetProgram(obj, GLEnum.LinkStatus);
+                gl.GetProgram(obj, GLEnum.LinkStatus, out int success);
                 gl.GetShaderInfoLog(obj, out infoLog);
-                if (string.IsNullOrEmpty(infoLog))
+                if (success == 0 || !string.IsNullOrEmpty(infoLog))
                     Console.WriteLine($"ОШИБКА| ТИП - ШЕЙДЕР/ЛИНКОВКА. ГДЕ ПРОИЗОШЛО:{type} \n {infoLog}");
             }
         }
@@ -89,11 +96,20 @@ namespace GAMENGINE.ViewModels.Graphics
             gl.Uniform1(gl.GetUniformLocation(ID, name), value);
         }
 
-        public void SetMatrix4(string name, IMatrix matrix, bool useShader = false)
+        public void SetMatrix4(string name, Matrix4X4<float> matrix, bool useShader = false)
         {
-            Span<float> mat = matrix.data;
+
+
+            //Span<float> mat = matrix.data;
             if (useShader) Use();
-            gl.UniformMatrix4(gl.GetUniformLocation(ID, name), 1, false, mat);
+            ReadOnlySpan<Matrix4X4<float>> matrixSpan = System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref matrix, 1);
+
+
+            ReadOnlySpan<float> floatSpan = System.Runtime.InteropServices.MemoryMarshal.Cast<Matrix4X4<float>, float>(matrixSpan);
+
+            gl.UniformMatrix4(gl.GetUniformLocation(ID, name), 1, false, floatSpan);
+
+
         }
 
         public void SetVector2f(string name, float x, float y, bool useShader = false)
@@ -102,10 +118,10 @@ namespace GAMENGINE.ViewModels.Graphics
             gl.Uniform2(gl.GetUniformLocation(ID, name),x,y);
         }
 
-        public void SetVector2f(string name, IVector value, bool useShader = false)
+        public void SetVector2f(string name, Vector2D<float> value, bool useShader = false)
         {
             if (useShader) Use();
-            gl.Uniform2(gl.GetUniformLocation(ID, name), value.x, value.y);
+            gl.Uniform2(gl.GetUniformLocation(ID, name), value.X, value.Y);
         }
 
         public void SetVector3f(string name, float x, float y, float z, bool useShader = false)
@@ -114,10 +130,10 @@ namespace GAMENGINE.ViewModels.Graphics
             gl.Uniform3(gl.GetUniformLocation(ID,name), x,y,z);
         }
 
-        public void SetVector3f(string name, IVector value, bool useShader = false)
+        public void SetVector3f(string name, Vector3D<float> value, bool useShader = false)
         {
             if (useShader) Use();
-            gl.Uniform3(gl.GetUniformLocation(ID, name), value.x, value.y, value.z);
+            gl.Uniform3(gl.GetUniformLocation(ID, name), value.X, value.Y, value.Z);
         }
 
         public void SetVector4f(string name, float x, float y, float z, float w, bool useShader = false)
@@ -126,10 +142,10 @@ namespace GAMENGINE.ViewModels.Graphics
             gl.Uniform4(gl.GetUniformLocation(ID, name), x, y, z,w);
         }
 
-        public void SetVector4f(string name, IVector value, bool useShader = false)
+        public void SetVector4f(string name, Vector4D<float> value, bool useShader = false)
         {
             if (useShader) Use();
-            gl.Uniform4(gl.GetUniformLocation(ID, name), value.x, value.y, value.z, value.pad);
+            gl.Uniform4(gl.GetUniformLocation(ID, name), value.X, value.Y, value.Z, value.W);
         }
 
         public IShader Use()

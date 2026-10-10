@@ -1,4 +1,4 @@
-﻿using GAMENGINE.ViewModels.MathModel;
+﻿using GAMENGINE.Models.MathModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;

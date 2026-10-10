@@ -45,13 +45,22 @@ namespace GAMENGINE.ViewModels.Manager
         private static Texture2D LoadTextureFromFile(string file, bool alpha, GL gl) 
         {
             Texture2D texture = new(gl);
-            if (alpha) 
+            ImageResult image;
+            Stream imageCode = File.OpenRead(file);
+            if (alpha)
             {
                 texture.InternalFormat = GLEnum.Rgba;
                 texture.ImageFormat = GLEnum.Rgba;
+                image = ImageResult.FromStream(imageCode, ColorComponents.RedGreenBlueAlpha);
             }
-            Stream imageCode = File.OpenRead(file);
-            ImageResult image = ImageResult.FromStream(imageCode, ColorComponents.RedGreenBlueAlpha);
+            else
+            {
+                texture.InternalFormat = GLEnum.Rgb;
+                texture.ImageFormat = GLEnum.Rgb;
+                image = ImageResult.FromStream(imageCode, ColorComponents.RedGreenBlue);
+            }
+
+
             texture.Generate((uint)image.Width, (uint)image.Height, image.Data);
             return texture;
 
