@@ -28,13 +28,13 @@ namespace GAMENGINE.ViewModels.Graphics
         public void InitRenderData() {
 
             float[] vertices = {
-    0.0f, 1.0f, 0.0f, 1.0f, // Лево низ
-    1.0f, 0.0f, 1.0f, 0.0f, // Право верх
-    0.0f, 0.0f, 0.0f, 0.0f, // Лево верх
+                     0.0f, 1.0f, 0.0f, 1.0f, 
+                     1.0f, 0.0f, 1.0f, 0.0f, 
+                     0.0f, 0.0f, 0.0f, 0.0f, 
 
-    0.0f, 1.0f, 0.0f, 1.0f, // Лево низ
-    1.0f, 1.0f, 1.0f, 1.0f, // Право низ
-    1.0f, 0.0f, 1.0f, 0.0f  // Право верх
+                     0.0f, 1.0f, 0.0f, 1.0f, 
+                     1.0f, 1.0f, 1.0f, 1.0f, 
+                     1.0f, 0.0f, 1.0f, 0.0f  
               };
 
 
@@ -49,13 +49,7 @@ namespace GAMENGINE.ViewModels.Graphics
 
             _gl.BindVertexArray(VertexArrayObject);
             _gl.EnableVertexAttribArray(0);
-
-
-            unsafe 
-            {
-                _gl.VertexAttribPointer(0, 4, GLEnum.Float, false, 4*sizeof(float), null);
-            }
-
+            _gl.VertexAttribPointer(0, 4, GLEnum.Float, false, 16, 0);
             _gl.BindBuffer(GLEnum.ArrayBuffer, 0);
             _gl.BindVertexArray(0);
 

@@ -74,6 +74,17 @@ namespace GAMENGINE.ViewModels
 
             ResourceManager.GetShader("sprite").Use().SetInteger("image", 0);
 
+            Matrix4X4<float> projection = Matrix4X4.CreateOrthographicOffCenter(
+                0.0f, 
+                (float)Bounds.Width, 
+                (float)Bounds.Height, 
+                0.0f, 
+                -1.0f, 
+                1.0f
+                );
+
+            ResourceManager.GetShader("sprite").Use().SetMatrix4("projection", projection);
+
 
             Renderer = new SpriteRender(ResourceManager.GetShader("sprite"), Gl);
 
@@ -90,26 +101,11 @@ namespace GAMENGINE.ViewModels
 
         protected override unsafe void OnOpenGlRender(GlInterface gl, int fb)
         {
-            double scaling = VisualRoot?.RenderScaling ?? 1.0;
-            int pixelWidth = (int)(Bounds.Width * scaling);
-            int pixelHeight = (int)(Bounds.Height * scaling);
-
-            
-            if (pixelWidth <= 0 || pixelHeight <= 0) return;
-
             Gl.ClearColor(Color.OrangeRed);
             Gl.Clear((uint)(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit));
             Gl.Disable(EnableCap.DepthTest); 
 
-            Gl.Viewport(0, 0, (uint)pixelWidth, (uint)pixelHeight);
-
-            Matrix4X4<float> projection = Matrix4X4.CreateOrthographicOffCenter(
-    0.0f, (float)Bounds.Width, (float)Bounds.Height, 0.0f, -1.0f, 1.0f
-);
-
-            var currentShader = ResourceManager.GetShader("sprite");
-            currentShader.Use();
-            currentShader.SetMatrix4("projection", projection);
+            Gl.Viewport(0, 0, (uint)Bounds.Width, (uint)Bounds.Height);
 
 
             Renderer.DrawSprite(
@@ -119,8 +115,8 @@ namespace GAMENGINE.ViewModels
                 45.0f,
                 new Vector3D<float> (1.0f,1.0f,1.0f));
 
-            //Dispatcher.UIThread.Post(RequestNextFrameRendering, DispatcherPriority.Background);
-            RequestNextFrameRendering();
+            Dispatcher.UIThread.Post(RequestNextFrameRendering, DispatcherPriority.Background);
+            //RequestNextFrameRendering();
         }
 
 

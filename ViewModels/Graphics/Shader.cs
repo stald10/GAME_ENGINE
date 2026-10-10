@@ -103,8 +103,6 @@ namespace GAMENGINE.ViewModels.Graphics
             //Span<float> mat = matrix.data;
             if (useShader) Use();
             ReadOnlySpan<Matrix4X4<float>> matrixSpan = System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref matrix, 1);
-
-
             ReadOnlySpan<float> floatSpan = System.Runtime.InteropServices.MemoryMarshal.Cast<Matrix4X4<float>, float>(matrixSpan);
 
             gl.UniformMatrix4(gl.GetUniformLocation(ID, name), 1, false, floatSpan);
