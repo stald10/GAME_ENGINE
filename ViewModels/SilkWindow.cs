@@ -96,6 +96,7 @@ namespace GAMENGINE.ViewModels
         protected override void OnOpenGlDeinit(GlInterface gl)
         {
             Renderer.Dispose();
+            ResourceManager.Clear(Gl);
             base.OnOpenGlDeinit(gl);
         }
 

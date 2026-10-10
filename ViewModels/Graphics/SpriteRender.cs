@@ -14,7 +14,7 @@ namespace GAMENGINE.ViewModels.Graphics
     {
         private Shader _shader;
         private uint VBO;
-        private uint VertexArrayObject;
+        private uint VAO;
 
         GL _gl;
 
@@ -39,7 +39,7 @@ namespace GAMENGINE.ViewModels.Graphics
 
 
             VBO = _gl.GenBuffer();
-            VertexArrayObject = _gl.GenVertexArray();
+            VAO = _gl.GenVertexArray();
 
             //_gl.GenVertexArrays(1, out VBO);
             //_gl.GenBuffers(1, out _VBO);
@@ -47,7 +47,7 @@ namespace GAMENGINE.ViewModels.Graphics
             _gl.BindBuffer(GLEnum.ArrayBuffer, VBO);
             _gl.BufferData<float>(GLEnum.ArrayBuffer, vertices, BufferUsageARB.StaticDraw);
 
-            _gl.BindVertexArray(VertexArrayObject);
+            _gl.BindVertexArray(VAO);
             _gl.EnableVertexAttribArray(0);
             _gl.VertexAttribPointer(0, 4, GLEnum.Float, false, 16, 0);
             _gl.BindBuffer(GLEnum.ArrayBuffer, 0);
@@ -68,7 +68,6 @@ namespace GAMENGINE.ViewModels.Graphics
 
             model *= Matrix4X4.CreateTranslation(-0.5f * size.X, -0.5f * size.Y, 0.0f);
 
-
             model *= Matrix4X4.CreateFromAxisAngle(new Vector3D<float>(0.0f, 0.0f, 1.0f), Scalar.DegreesToRadians(rotate));
 
             model *= Matrix4X4.CreateTranslation(0.5f * size.X, 0.5f * size.Y, 0.0f);
@@ -79,9 +78,10 @@ namespace GAMENGINE.ViewModels.Graphics
             _shader.SetVector3f("spriteColor", color);
 
             _gl.ActiveTexture(GLEnum.Texture0);
+
             texture.Bind();
 
-            _gl.BindVertexArray(VertexArrayObject);
+            _gl.BindVertexArray(VAO);
             _gl.DrawArrays(GLEnum.Triangles, 0, 6);
             _gl.BindVertexArray(0);
 
@@ -91,7 +91,7 @@ namespace GAMENGINE.ViewModels.Graphics
         public void Dispose()
         {
             _shader.Dispose();
-            _gl.DeleteVertexArrays(1, ref VertexArrayObject);
+            _gl.DeleteVertexArrays(1, ref VAO);
             _gl.DeleteBuffers(1, ref VBO);
         }
     }

@@ -47,7 +47,7 @@ namespace GAMENGINE.ViewModels.Graphics
 
         public void Bind()
         {
-            gl.BindTexture(GLEnum.Texture2D, ID);
+            gl!.BindTexture(GLEnum.Texture2D, ID);
         }
 
         public void Generate(uint width, uint height, byte[] data)
@@ -68,7 +68,7 @@ namespace GAMENGINE.ViewModels.Graphics
 
         public void Dispose()
         {
-            gl.DeleteTexture(ID);
+            gl!.DeleteTexture(ID);
         }
     }
 }
