@@ -1,35 +1,35 @@
-﻿using System;
+﻿using GAMENGINE.Models.MathModel;
+using GAMENGINE.Models.PhysModel;
+using GAMENGINE.ViewModels.Graphics;
+using GAMENGINE.ViewModels.Object;
+using Silk.NET.Input;
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
-using GAMENGINE.ViewModels.Graphics;
-using System.Reflection.PortableExecutable;
-using GAMENGINE.Models.MathModel;
-
-using GAMENGINE.ViewModels.Object;
-using GAMENGINE.Models.PhysModel;
-using Silk.NET.OpenGL;
-using Silk.NET.Maths;
 
 namespace GAMENGINE.ViewModels.Object.Prefabs
 {
-    public class Bullet : IDisposable
+    public class Bullet
     {
         private float speed = 1;
         private float ttl = 3000;
         private float acceleration = 0;
         private float curve = 0;
-        private float angle = 0;
-        private Vector2D<float> position = new();
-        private Texture2D sprite;
+        public float angle = 0;
+        public Vector2D<float> Position = new();
+        public bool IsActive = true;
+
 
         private float tick = 0;
 
-        public Bullet(Vector2D<float> _position, float _angle, float _speed, float _acceleration, float _curve, float _ttl, Texture2D _sprite) 
+        public Bullet(Vector2D<float> _position, float _angle, float _speed, float _acceleration, float _curve, float _ttl) 
         {
-            position = _position;
-            sprite = _sprite;
+            Position = _position;           
             speed = _speed;
             ttl = _ttl;
             acceleration = _acceleration;
@@ -38,31 +38,25 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             tick = 0;
         }
 
-        public void Dispose()
-        {
-            sprite.Dispose();
-            ttl = 0;
-            acceleration = 0;
-            speed = 0;
-            curve = 0;
-            angle = 0;
-            position = new(0, 0);
-        }
 
-        public void MoveUpate() 
+        public void MoveUpdate() 
         {
+            if (!IsActive) return;
+
             tick++;
             angle += curve;
             speed += acceleration;
 
-            float xDir = MathF.Cos(angle*MathF.PI/180);
-            float yDir = -MathF.Sin(angle*MathF.PI/180);
+            float rad = angle * MathF.PI / 180f;
+            Position = new Vector2D<float>(
+                Position.X + MathF.Cos(rad) * speed,
+                Position.Y - MathF.Sin(rad) * speed
+            );
 
-            position = new Vector2D<float>(position.X + xDir * speed, position.Y + yDir * speed);
-
-            if (tick > ttl) Dispose();
-            else if (position.X < 0 || position.X > 1400) Dispose();
-            else if (position.Y < 0 || position.Y > 1400) Dispose();
+            if (tick > ttl || Position.X < -50 || Position.X > 1500 || Position.Y < -50 || Position.Y > 1500)
+            {
+                IsActive = false;
+            }
         }
 
     }

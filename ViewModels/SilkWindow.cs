@@ -26,6 +26,7 @@ namespace GAMENGINE.ViewModels
         private Player Player;
 
         private SpriteRender Renderer;
+        private BulletManager _bulletManager;
 
 
         private readonly HashSet<PhysicalKey> _pressedKeys = new();
@@ -122,6 +123,12 @@ namespace GAMENGINE.ViewModels
             Player.Rotation = 0f;
             Player.IsSolid = true;
 
+            _bulletManager = new BulletManager
+            {
+                Sprite = ResourceManager.GetTexture("face"), 
+                Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f)
+            };
+
 
 
         }
@@ -164,6 +171,20 @@ namespace GAMENGINE.ViewModels
                
                 Player.Move(key, 0.1f);
             }
+            _bulletManager.Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f);
+            _bulletManager.Update();
+
+            foreach (var bullet in _bulletManager.bulletArray)
+            {
+                Renderer.DrawSprite(
+                    _bulletManager.Sprite,
+                    bullet.Position,
+                    new Vector2D<float>(16f, 16f), 
+                    bullet.angle,                  
+                    new Vector3D<float>(1.0f, 1.0f, 1.0f)
+                );
+            }
+
 
             Player.Draw(Renderer);
 

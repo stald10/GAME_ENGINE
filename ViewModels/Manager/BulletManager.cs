@@ -13,59 +13,76 @@ namespace GAMENGINE.ViewModels.Manager
 {
     public class BulletManager
     {
-        public float StartAngle { get => start_angle; set => start_angle = value; }
-        public float DefaultAngle { get => default_angle; set => default_angle = value; }
-        public float ObjectWidth { get => _objW; set => _objW = value; }
-        public float ObjectHeight { get => _objH; set => _objH = value; }
-        public float BulletSpeed { get => _speed; set => _speed = value; }
-        public float BulletTTL { get => _ttl; set => _ttl = value; }
-        public float BulletAcceleration { get => _acceleration; set => _acceleration = value; }
-        public float BulletCurve { get => _curve; set => _curve = value; }
 
-        public Texture2D Sprite { get; set;}
+        public int PatternArrays { get; set; } = 10;      // Кол-во лучей спирали
+        public int BulletsPerArray { get; set; } = 5;    // Пуль в одном луче
+        public float ArrayAngle { get; set; } = 30f;     // Угол между пулями в луче
+        public float SpinRate { get; set; } = 2.5f;      // Скорость вращения спавнера
+        public float SpinModificator { get; set; } = 0.05f; // Ускорение вращения
+        public float MaxSpinRate { get; set; } = 10f;    // Лимит для маятника
+        public bool InvertSpin { get; set; } = true;     // Включить эффект маятника
+        public int FireRate { get; set; } = 4;           // Выстрел каждые N кадров
 
+        public float StartAngle { get; set; } = 0;
+        public float DefaultAngle { get; set; } = 0;
+        public float ObjectWidth { get; set; } = 20;
+        public float ObjectHeight { get; set; } = 20;
+        public float BulletSpeed { get; set; } = 3f;
+        public float BulletTTL { get; set; } = 300f;
+        public float BulletAcceleration { get; set; } = 0.01f;
+        public float BulletCurve { get; set; } = 0.2f;
 
-        public Vector2D<float> Offset { get => _offset; set => _offset = value; }
+        public Texture2D Sprite { get; set; }
+        public Vector2D<float> Offset { get; set; } = new(400, 300);
 
         public List<Bullet> bulletArray = new();
+        private int _frameTimer = 0;
 
-        private float start_angle = 0;
-        private float default_angle = 0;
+        public float dirX(float dist, float angle) => dist * MathF.Cos(angle * MathF.PI / 180f);
+        public float dirY(float dist, float angle) => dist * MathF.Sin(angle * MathF.PI / 180f);
 
-        private float _objW = 0;
-        private float _objH = 0;
-
-        private float _speed = 1;
-        private float _ttl = 3000;
-        private float _acceleration = 0;
-        private float _curve = 0;
-
-
-        private Vector2D<float> _offset = new();
-
-
-        public float dirX(float dist, float angle)
+        public void Update()
         {
-            return dist * MathF.Cos((angle * MathF.PI) / 180);
+            _frameTimer++;
+            if (_frameTimer >= FireRate)
+            {
+                _frameTimer = 0;
+                float bulletAngle = 360f / PatternArrays;
 
+                for (int i = 0; i < PatternArrays; i++)
+                {
+                    for (int j = 0; j < BulletsPerArray; j++)
+                    {
+                        SpawnSingleBullet(i, j, ArrayAngle, bulletAngle);
+                    }
+                }
+
+
+                StartAngle += SpinRate;
+                SpinRate += SpinModificator;
+
+
+                if (InvertSpin && MathF.Abs(SpinRate) >= MaxSpinRate)
+                {
+                    SpinModificator = -SpinModificator;
+                }
+            }
+
+            for (int i = bulletArray.Count - 1; i >= 0; i--)
+            {
+                bulletArray[i].MoveUpdate();
+                if (!bulletArray[i].IsActive)
+                {
+                    bulletArray.RemoveAt(i);
+                }
+            }
         }
 
-        public float dirY(float dist, float angle)
+        private void SpawnSingleBullet(int i, int j, float arrAngle, float bulletAngle)
         {
-            return dist * MathF.Sin((angle * MathF.PI) / 180);
-        }
-
-        public void BulletPattern(int i, int j, float arrAngle, float bulletAngle)
-        {
-            float ang = default_angle + (bulletAngle * i) + (arrAngle * j) + start_angle;
-
-
-            var pos = new Vector2D<float>(_offset.X + dirX(_objW, ang), _offset.Y + dirY(_objH, ang));
-
-            var Bullet = new Bullet(pos,ang, _speed,_acceleration,_curve,_ttl,Sprite);
-
-
-            bulletArray.Add(Bullet);
+            float ang = DefaultAngle + (bulletAngle * i) + (arrAngle * j) + StartAngle;
+            var pos = new Vector2D<float>(Offset.X + dirX(ObjectWidth, ang), Offset.Y + dirY(ObjectHeight, ang));
+            bulletArray.Add(new Bullet(pos, ang, BulletSpeed, BulletAcceleration, BulletCurve, BulletTTL));
         }
     }
 }
