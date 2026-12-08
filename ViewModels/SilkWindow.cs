@@ -1,12 +1,18 @@
-﻿using System;
-using System.Drawing;
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.OpenGL;
 using Avalonia.OpenGL.Controls;
-using GAMENGINE.ViewModels.Manager;
 using Avalonia.Threading;
+using GAMENGINE.Models.PhysModel;
+using GAMENGINE.ViewModels.Graphics;
+using GAMENGINE.ViewModels.Manager;
+using GAMENGINE.ViewModels.Object.Prefabs;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
-using GAMENGINE.ViewModels.Graphics;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
 
 
 namespace GAMENGINE.ViewModels
@@ -17,7 +23,24 @@ namespace GAMENGINE.ViewModels
         private GAMENGINE.ViewModels.Graphics.Shader Shader;
         private Texture2D Texture;
 
+        private Player Player;
+
         private SpriteRender Renderer;
+
+
+        private readonly HashSet<PhysicalKey> _pressedKeys = new();
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+
+            var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel != null)
+            {
+                topLevel.KeyDown += (s, args) => _pressedKeys.Add(args.PhysicalKey);
+                topLevel.KeyUp += (s, args) => _pressedKeys.Remove(args.PhysicalKey);
+            }
+        }
 
         private static readonly string VertexShaderSource = @"
         #version 330 core
@@ -89,6 +112,16 @@ namespace GAMENGINE.ViewModels
             Renderer = new SpriteRender(ResourceManager.GetShader("sprite"), Gl);
 
             Texture = ResourceManager.LoadTexture("favicon.jpg", false, "face", Gl);
+            Texture = ResourceManager.LoadTexture("Player1.png", true, "player", Gl);
+
+            Player = new(Gl);
+
+            Player.Sprite = ResourceManager.GetTexture("player");
+            Player.Position = new Vector2D<float>(400.0f, 200.0f);
+            Player.Size = new Vector2D<float>(50.0f, 100.0f);
+            Player.Rotation = 0f;
+            Player.IsSolid = true;
+
 
 
         }
@@ -112,9 +145,27 @@ namespace GAMENGINE.ViewModels
             Renderer.DrawSprite(
                 ResourceManager.GetTexture("face"), 
                 new Vector2D<float> (200.0f, 200.0f),
-                new Vector2D<float> (300.0f,400.0f),
-                45.0f,
+                new Vector2D<float> (100.0f,100.0f),
+                90.0f,
                 new Vector3D<float> (1.0f,1.0f,1.0f));
+            //Renderer.DrawSprite(
+            //    ResourceManager.GetTexture("b1"), 
+            //    new Vector2D<float> (400.0f, 200.0f),
+            //    new Vector2D<float> (50.0f,50.0f),
+            //    0f,
+            //    new Vector3D<float> (1.0f,1.0f,1.0f));
+
+
+            foreach (var key in _pressedKeys) {
+                if (Player.Position.X < 0) Player.Position = new Vector2D<float>(0,Player.Position.Y);
+                if (Player.Position.X > Bounds.Width - 50) Player.Position = new Vector2D<float>((float)(Bounds.Width - 50), Player.Position.Y);
+                if (Player.Position.Y < 0) Player.Position = new Vector2D<float>(Player.Position.X, 0);
+                if (Player.Position.Y > Bounds.Height - 70) Player.Position = new Vector2D<float>(Player.Position.X, (float)(Bounds.Height - 70));
+               
+                Player.Move(key, 0.1f);
+            }
+
+            Player.Draw(Renderer);
 
             Dispatcher.UIThread.Post(RequestNextFrameRendering, DispatcherPriority.Background);
             //RequestNextFrameRendering();

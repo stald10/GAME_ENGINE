@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace GAMENGINE.ViewModels.Object.Prefabs
 {
-    public class Enemy : GameObject
+    public class Enemy  
     {
 
     }

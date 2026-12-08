@@ -2,6 +2,7 @@
 using GAMENGINE.Models.Interface.Math;
 using GAMENGINE.Models.MathModel;
 using GAMENGINE.ViewModels.Graphics;
+using Silk.NET.OpenGL;
 using Silk.NET.Maths;
 using GAMENGINE.Models.PhysModel;
 using System;
@@ -9,11 +10,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SkiaSharp;
 
 namespace GAMENGINE.ViewModels.Object
 {
-    public class GameObject
+    public class GameObject : IDisposable
     {
+
         public Vector2D<float> Position    { get; set; }
         public Vector2D<float> Size        { get; set; }
         public Vector2D<float> Velocity    { get; set; }
@@ -21,9 +24,9 @@ namespace GAMENGINE.ViewModels.Object
         public float Rotation { get; set; }
         public bool IsSolid { get; set; }
         public bool IsDestroy { get; set; }
-        ICollider TypeCollision { get; set; }
-        Texture2D Sprite;
-        public GameObject() 
+        public ICollider TypeCollision { get; set; }
+        public Texture2D Sprite { get; set; }
+        public GameObject(GL _gl) 
         {
             Position        = new Vector2D<float>();   
             Size            = new Vector2D<float>(1,1);
@@ -33,7 +36,7 @@ namespace GAMENGINE.ViewModels.Object
             IsSolid         = false;
             IsDestroy       = false;
             TypeCollision   = null;
-            //Sprite = new();
+            Sprite = new(_gl);
         }
         public GameObject(
             Vector2D<float>     _position,
@@ -60,5 +63,17 @@ namespace GAMENGINE.ViewModels.Object
 
         public void Draw(SpriteRender renderer) => renderer.DrawSprite(Sprite,Position,Size,Rotation,Color);
 
+        public void Dispose()
+        {
+            Sprite.Dispose();
+            Position = new(0,0);
+            Size = new(0, 0);
+            Velocity = new(0, 0);
+            Color = new(0, 0, 0);
+            Rotation = 0;
+            IsSolid = false;
+            IsDestroy = false;
+            TypeCollision = null;
+        }
     }
 }
