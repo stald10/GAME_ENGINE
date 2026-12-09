@@ -36,4 +36,8 @@
     <PackageReference Include="SixLabors.ImageSharp" Version="4.1.2" />
     <PackageReference Include="StbImageSharp" Version="2.30.16" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Models\State\BossPhase\" />
+  </ItemGroup>
 </Project>

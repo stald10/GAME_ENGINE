@@ -24,10 +24,14 @@ namespace GAMENGINE.ViewModels
         private Texture2D Texture;
 
         private Player Player;
+        private Enemy Boss;
 
         private SpriteRender Renderer;
         private BulletManager _bulletManager;
 
+        private BulletManager _bulletManagerPlayer;
+
+        private AnimatorManager _bossAnimationSequence;
 
         private readonly HashSet<PhysicalKey> _pressedKeys = new();
 
@@ -114,21 +118,91 @@ namespace GAMENGINE.ViewModels
 
             Texture = ResourceManager.LoadTexture("favicon.jpg", false, "face", Gl);
             Texture = ResourceManager.LoadTexture("Player1.png", true, "player", Gl);
+            Texture = ResourceManager.LoadTexture("SmallCircleOutlined.png", true, "bullet1", Gl);
 
-            Player = new(Gl);
 
-            Player.Sprite = ResourceManager.GetTexture("player");
-            Player.Position = new Vector2D<float>(400.0f, 200.0f);
-            Player.Size = new Vector2D<float>(50.0f, 100.0f);
-            Player.Rotation = 0f;
-            Player.IsSolid = true;
+            #region IdleBossAnimation 
+
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle1.png", true, "BossIdle1", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle2.png", true, "BossIdle2", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle3.png", true, "BossIdle3", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle4.png", true, "BossIdle4", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle5.png", true, "BossIdle5", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle6.png", true, "BossIdle6", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle7.png", true, "BossIdle7", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle8.png", true, "BossIdle8", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle9.png", true, "BossIdle9", Gl);
+
+            #endregion
+
+            Boss = new(Gl) 
+            {
+                Position = new Vector2D<float>((float)Bounds.Width / 2f - 45f, (float)Bounds.Height / 2f - 50f),
+                Size = new Vector2D<float>(112f, 112f),
+                Rotation = 0f,
+                IsSolid = true
+            };
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+
+            _bossAnimationSequence = new AnimatorManager
+            {
+                sequence = new() { {AnimatorManager.State.Idle, 
+                                    new [] {ResourceManager.GetTexture("BossIdle1"),
+                                            ResourceManager.GetTexture("BossIdle2"),
+                                            ResourceManager.GetTexture("BossIdle3"),
+                                            ResourceManager.GetTexture("BossIdle4"),
+                                            ResourceManager.GetTexture("BossIdle5"),
+                                            ResourceManager.GetTexture("BossIdle6"),
+                                            ResourceManager.GetTexture("BossIdle7"),
+                                            ResourceManager.GetTexture("BossIdle8"),
+                                            ResourceManager.GetTexture("BossIdle9")
+                                            }
+                                    }
+                },
+                entity = Boss
+            };
+
+
+
+            Player = new(Gl)
+            {
+                Sprite = ResourceManager.GetTexture("face"),
+                Position = new Vector2D<float>(400.0f, 200.0f),
+                Size = new Vector2D<float>(60.25f, 60.75f),
+                Rotation = 0f,
+                IsSolid = true
+            };
 
             _bulletManager = new BulletManager
             {
-                Sprite = ResourceManager.GetTexture("face"), 
+                Sprite = ResourceManager.GetTexture("bullet1"), 
                 Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f)
             };
 
+            _bulletManagerPlayer = new BulletManager
+            {
+                PatternArrays = 1,
+                BulletsPerArray = 1,
+                ArrayAngle = 0,
+                SpinRate = 0,
+                SpinModificator = 0,
+                BulletAcceleration = 0,
+                BulletCurve = 0.01f,
+                Sprite = ResourceManager.GetTexture("face"),
+                Offset = new Vector2D<float>(400.0f, 205.0f),
+                DefaultAngle = 90,
+                ObjectHeight = 50,
+                ObjectWidth = 500,
+                FireRate = 10
+            };
 
 
         }
@@ -144,7 +218,10 @@ namespace GAMENGINE.ViewModels
         {
             Gl.ClearColor(Color.OrangeRed);
             Gl.Clear((uint)(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit));
-            Gl.Disable(EnableCap.DepthTest); 
+            Gl.Disable(EnableCap.DepthTest);
+
+            Gl.Enable(EnableCap.Blend);
+            Gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
 
             Gl.Viewport(0, 0, (uint)Bounds.Width, (uint)Bounds.Height);
 
@@ -162,7 +239,9 @@ namespace GAMENGINE.ViewModels
             //    0f,
             //    new Vector3D<float> (1.0f,1.0f,1.0f));
 
-
+            _bulletManagerPlayer.IsFiltr = false;
+            _bulletManagerPlayer.Offset = new Vector2D<float>(Player.Position.X+17, Player.Position.Y - 50);
+;
             foreach (var key in _pressedKeys) {
                 if (Player.Position.X < 0) Player.Position = new Vector2D<float>(0,Player.Position.Y);
                 if (Player.Position.X > Bounds.Width - 50) Player.Position = new Vector2D<float>((float)(Bounds.Width - 50), Player.Position.Y);
@@ -170,23 +249,64 @@ namespace GAMENGINE.ViewModels
                 if (Player.Position.Y > Bounds.Height - 70) Player.Position = new Vector2D<float>(Player.Position.X, (float)(Bounds.Height - 70));
                
                 Player.Move(key, 0.1f);
+                if (key == PhysicalKey.M) 
+                {
+                    _bulletManagerPlayer.IsFiltr = true;
+                }
             }
+            _bulletManagerPlayer.Update();
             _bulletManager.Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f);
             _bulletManager.Update();
 
+            Boss.Position = new Vector2D<float>((float)Bounds.Width / 2f - 45f, (float)Bounds.Height / 2f - 50f);
+            Boss.Move(new(0,0));
+
             foreach (var bullet in _bulletManager.bulletArray)
             {
+                if (!bullet.IsActive) continue;
+
+                bool detect = Player.TypeCollision.Intersect(bullet.collision);
+
+                if (detect) {
+                    Player.Damage(10f);
+                    bullet.IsActive = false;
+                    continue;
+                };
+
+                Renderer.DrawSprite(
+                    _bulletManager.Sprite,
+                    bullet.Position,
+                    new Vector2D<float>(16f, 16f),
+                    bullet.angle,
+                    new Vector3D<float>(1.0f, 1.0f, 1.0f)
+                );
+            }
+            foreach (var bullet in _bulletManagerPlayer.bulletArray)
+            {
+                if (!bullet.IsActive) continue;
+
+                bool detect = Boss.TypeCollision.Intersect(bullet.collision);
+
+                if (detect) 
+                {
+                    Boss.Damage(0.5f);
+                    bullet.IsActive = false;
+                    continue;
+                }
+
+
                 Renderer.DrawSprite(
                     _bulletManager.Sprite,
                     bullet.Position,
                     new Vector2D<float>(16f, 16f), 
                     bullet.angle,                  
-                    new Vector3D<float>(1.0f, 1.0f, 1.0f)
+                    new Vector3D<float>(1.0f, 0.0f, 0.0f)
                 );
             }
-
+            _bossAnimationSequence.Update();
 
             Player.Draw(Renderer);
+            Boss.Draw(Renderer);
 
             Dispatcher.UIThread.Post(RequestNextFrameRendering, DispatcherPriority.Background);
             //RequestNextFrameRendering();

@@ -8,7 +8,7 @@ namespace GAMENGINE.Models.Interface.Phys
 {
     public interface ICollider
     {
-        static abstract bool Intersect(ICollider a);
+        abstract bool Intersect(ICollider a);
     }
 
 }

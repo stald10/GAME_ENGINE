@@ -14,14 +14,14 @@ namespace GAMENGINE.ViewModels.Manager
     public class BulletManager
     {
 
-        public int PatternArrays { get; set; } = 10;      // Кол-во лучей спирали
-        public int BulletsPerArray { get; set; } = 5;    // Пуль в одном луче
+        public int PatternArrays { get; set; } = 2;      // Кол-во лучей спирали
+        public int BulletsPerArray { get; set; } = 1;    // Пуль в одном луче
         public float ArrayAngle { get; set; } = 30f;     // Угол между пулями в луче
         public float SpinRate { get; set; } = 2.5f;      // Скорость вращения спавнера
         public float SpinModificator { get; set; } = 0.05f; // Ускорение вращения
         public float MaxSpinRate { get; set; } = 10f;    // Лимит для маятника
         public bool InvertSpin { get; set; } = true;     // Включить эффект маятника
-        public int FireRate { get; set; } = 4;           // Выстрел каждые N кадров
+        public int FireRate { get; set; } = 7;           // Выстрел каждые N кадров
 
         public float StartAngle { get; set; } = 0;
         public float DefaultAngle { get; set; } = 0;
@@ -31,6 +31,8 @@ namespace GAMENGINE.ViewModels.Manager
         public float BulletTTL { get; set; } = 300f;
         public float BulletAcceleration { get; set; } = 0.01f;
         public float BulletCurve { get; set; } = 0.2f;
+
+        public bool IsFiltr { get; set; } = true;
 
         public Texture2D Sprite { get; set; }
         public Vector2D<float> Offset { get; set; } = new(400, 300);
@@ -44,7 +46,7 @@ namespace GAMENGINE.ViewModels.Manager
         public void Update()
         {
             _frameTimer++;
-            if (_frameTimer >= FireRate)
+            if (IsFiltr && _frameTimer >= FireRate)
             {
                 _frameTimer = 0;
                 float bulletAngle = 360f / PatternArrays;

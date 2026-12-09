@@ -26,7 +26,7 @@ namespace GAMENGINE.Models.PhysModel
             max = _max;
             _aabb = this;
         }
-        static public bool Intersect(ICollider b)
+        public bool Intersect(ICollider b)
         {
             var _b = (AABB1)b;
             if (_aabb!.max.x < _b.min.x || _aabb.min.x > _b.max.x) return false;
@@ -50,7 +50,7 @@ namespace GAMENGINE.Models.PhysModel
             _aabb = this;
         }
 
-        public static bool Intersect(ICollider b)
+        public  bool Intersect(ICollider b)
         {
             var _b = (AABB2)b;
             float t;
@@ -75,7 +75,7 @@ namespace GAMENGINE.Models.PhysModel
             r = _r;
             _aabb = this;
         }
-        public static bool Intersect(ICollider b)
+        public  bool Intersect(ICollider b)
         {
             var _b = (AABB3)b;
             if (MathF.Abs(_aabb!.c.x - _b.c.x) > (_aabb.r[0] + _b.r[0])) return false;
@@ -104,25 +104,25 @@ namespace GAMENGINE.Models.PhysModel
 
     public class Sphere : ICollider
     {
-        public Point c;
-        public float r;
-        static private Sphere? _sphere;
+        public Point c { get; set; }
+        public float r { get; set; }
+
+        public Sphere() { }
 
         public Sphere(Point _c, float _r)
         {
             c = _c;
             r = _r;
-            _sphere = this;
         }
 
-        public static bool Intersect(ICollider b)
+        public bool Intersect(ICollider b)
         {
             var _b = (Sphere)b;
-            Vector3 d = _sphere!.c - _b.c;
+            Vector3 d = this.c - _b.c;
 
 
             float dist2 = d * d;
-            float rad = _sphere.r + _b.r;
+            float rad = this.r + _b.r;
             return dist2 <= rad * rad;
         }
     }

@@ -28,10 +28,10 @@ namespace GAMENGINE.Models.MathModel
             _data[1] = y;
             _data[2] = z;
         }
-        public float x { get { return x; } set => x = value; }
-        public float y { get { return y; } set => y = value; }
-        public float z { get { return y; } set => y = value; }
-        public float pad { get { return pad; } set => pad = value; }
+        public float x { get;  set; }
+        public float y { get;  set; }
+        public float z { get;  set; }
+        public float pad { get; set; }
 
         public Span<float> data { get { return _data; } set => _data = value.ToArray(); }
 

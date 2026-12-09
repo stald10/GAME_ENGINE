@@ -24,6 +24,8 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
         public Vector2D<float> Position = new();
         public bool IsActive = true;
 
+        public Sphere collision = new();
+
 
         private float tick = 0;
 
@@ -36,6 +38,8 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             curve = _curve;
             angle = _angle;
             tick = 0;
+
+            collision = new Sphere(new Point(Position.X + 8f, Position.Y + 8f, 0), 5f);
         }
 
 
@@ -52,6 +56,9 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
                 Position.X + MathF.Cos(rad) * speed,
                 Position.Y - MathF.Sin(rad) * speed
             );
+
+            collision.c.x = Position.X + 8f;
+            collision.c.y = Position.Y + 8f;
 
             if (tick > ttl || Position.X < -50 || Position.X > 1500 || Position.Y < -50 || Position.Y > 1500)
             {
