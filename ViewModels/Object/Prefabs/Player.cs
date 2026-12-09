@@ -24,6 +24,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
     public class Player : GameObject
     {
         public float Health { get => health; set; }
+        public float Speed { get => speed; set => speed = value; }
 
         private float health = 100;
         private float speed = 15;

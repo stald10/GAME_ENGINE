@@ -1,0 +1,53 @@
+{
+    "Name": "Stage 1 Boss",
+    "MaxHealth": 1000,
+    "Phases": [
+        {
+            "TriggerHpPercent": 100,
+            "MoveSpeed": 4.0,
+            "Waypoints": [
+                {
+                    "X": 400,
+                    "Y": 150,
+                    "WaitFrames": 180
+                },
+                {
+                    "X": 200,
+                    "Y": 120,
+                    "WaitFrames": 120
+                },
+                {
+                    "X": 600,
+                    "Y": 120,
+                    "WaitFrames": 120
+                }
+            ],
+            "Pattern": {
+                "PatternArrays": 6,
+                "BulletsPerArray": 2,
+                "SpinRate": 3.5,
+                "BulletSpeed": 3.0,
+                "FireRate": 5
+            }
+        },
+        {
+            "TriggerHpPercent": 50,
+            "MoveSpeed": 6.5,
+            "Waypoints": [
+                {
+                    "X": 400,
+                    "Y": 180,
+                    "WaitFrames": 240
+                }
+            ],
+            "Pattern": {
+                "PatternArrays": 12,
+                "BulletsPerArray": 1,
+                "SpinRate": 5.0,
+                "InvertSpin": true,
+                "BulletSpeed": 4.2,
+                "FireRate": 3
+            }
+        }
+    ]
+}

@@ -24,6 +24,7 @@ namespace GAMENGINE.ViewModels.Manager
         public GameObject entity { get; set; }
 
 
+
         private State _currentState = State.Idle;
         private int _currentFrame = 0;
         private int _timer = 0;
@@ -31,9 +32,16 @@ namespace GAMENGINE.ViewModels.Manager
 
         public void SetState(State nextState) 
         {
+            if (_currentState == nextState) return;
+
             _currentFrame = 0;
             _timer = 0;
             _currentState = nextState;
+
+            if (sequence != null && sequence.TryGetValue(_currentState, out var frames) && frames.Length > 0)
+            {
+                entity.Sprite = frames[0];
+            }
         }
 
 
@@ -45,12 +53,10 @@ namespace GAMENGINE.ViewModels.Manager
             if (_timer >= _frameDelay) 
             {
                 _timer = 0;
-                if (_currentState == State.Idle || _currentState == State.MoveLeft || _currentState == State.MoveRight) 
-                {
-                    _currentFrame = (_currentFrame + 1) % frames.Length;
 
-                    entity.Sprite = frames[_currentFrame];
-                }
+                _currentFrame = (_currentFrame + 1) % frames.Length;
+
+                entity.Sprite = frames[_currentFrame];
             }
         }
     }

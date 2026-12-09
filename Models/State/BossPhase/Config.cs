@@ -1,0 +1,54 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.IO;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace GAMENGINE.Models.State.BossPhase
+{
+    public class WaypointConfig
+    {
+        public float X { get; set; }
+        public float Y { get; set; }
+        public int WaitFrames { get; set; } = 120;
+    }
+
+    public class PatternConfig
+    {
+        public int PatternArrays { get; set; } = 4;
+        public int BulletsPerArray { get; set; } = 2;
+        public float ArrayAngle { get; set; } = 15f;
+        public float SpinRate { get; set; } = 3.5f;
+        public float SpinModificator { get; set; } = 0.05f;
+        public float MaxSpinRate { get; set; } = 10f;
+        public bool InvertSpin { get; set; } = true;
+        public int FireRate { get; set; } = 4;
+        public float BulletSpeed { get; set; } = 3f;
+        public float BulletAcceleration { get; set; } = 0.01f;
+        public float BulletCurve { get; set; } = 0.2f;
+    }
+
+    public class BossPhaseConfig
+    {
+        public float TriggerHpPercent { get; set; }
+        public float LerpFactor { get; set; } = 0.04f;
+        public List<WaypointConfig> Waypoints { get; set; } = new();
+        public PatternConfig Pattern { get; set; } = new();
+    }
+
+    public class BossConfig
+    {
+        public string Name { get; set; } = "Boss";
+        public float MaxHealth { get; set; } = 100f;
+        public List<BossPhaseConfig> Phases { get; set; } = new();
+
+        public static BossConfig LoadFromJson(string filePath)
+        {
+            string json = File.ReadAllText(filePath);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return JsonSerializer.Deserialize<BossConfig>(json, options) ?? new BossConfig();
+        }
+    }
+}

@@ -1,45 +1,142 @@
-﻿using GAMENGINE.ViewModels.Object;
+﻿using GAMENGINE.Models.MathModel;
+using GAMENGINE.Models.PhysModel;
+using GAMENGINE.Models.State.BossPhase;
+using GAMENGINE.ViewModels.Manager;
+using GAMENGINE.ViewModels.Object;
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using GAMENGINE.Models.PhysModel;
-using GAMENGINE.Models.MathModel;
-using Silk.NET.OpenGL;
-using Silk.NET.Maths;
 using System.Threading.Tasks;
 
 namespace GAMENGINE.ViewModels.Object.Prefabs
 {
     public class Enemy : GameObject
     {
-        public float Health { get => health; set; }
-        private float health = 100f; 
+        public float Health { get => _health; set => _health = value; }
+        public float MaxHealth { get; private set; } = 100f;
 
-        public Enemy(GL gl) : base(gl) 
+        private float _health = 100f;
+        private BossConfig? _config;
+        private int _currentPhaseIndex = 0;
+        private int _currentWaypointIndex = 0;
+        private int _waitTimer = 0;
+        private bool _phaseChanged = true;
+
+        public Enemy(GL gl) : base(gl)
         {
-            TypeCollision = new Sphere(new Point(Position.X+50, Position.Y+20, 0), 10f);
+            TypeCollision = new Sphere(new Point(Position.X + 56f, Position.Y + 56f, 0), 30f);
         }
 
-        public void Damage(float damage) 
+        public void LoadConfig(BossConfig config)
         {
-            health -= damage;
-            System.Diagnostics.Debug.WriteLine(health);
+            _config = config;
+            MaxHealth = config.MaxHealth;
+            _health = config.MaxHealth;
+            _currentPhaseIndex = 0;
+            _currentWaypointIndex = 0;
+            _waitTimer = 0;
+            _phaseChanged = true;
         }
 
-        public void Move(Vector2D<float> newPos) 
+        public void Damage(float damage)
         {
-            //Position = Vector2D.Lerp(Position,newPos,0.5f);
-            if (TypeCollision is Sphere Collision)
+            _health -= damage;
+            if (_health < 0) _health = 0;
+
+            System.Diagnostics.Debug.WriteLine(_health);
+
+            if (_config == null || _config.Phases.Count == 0) return;
+
+            
+            int nextIndex = _currentPhaseIndex + 1;
+            if (nextIndex < _config.Phases.Count)
             {
-                Collision.c.x = Position.X + 50;
-                Collision.c.y = Position.Y + 20;
-                TypeCollision = Collision;
+                float hpPercent = (_health / MaxHealth) * 100f;
+                if (hpPercent <= _config.Phases[nextIndex].TriggerHpPercent)
+                {
+                    _currentPhaseIndex = nextIndex;
+                    _currentWaypointIndex = 0;
+                    _waitTimer = 0;
+                    _phaseChanged = true;
+                    System.Diagnostics.Debug.WriteLine($"Переход на фазу {_currentPhaseIndex + 1}!");
+                }
             }
         }
 
+        public void Update(BulletManager bulletManager, AnimatorManager animator)
+        {
+            if (_config == null || _config.Phases.Count == 0) return;
+
+            var phase = _config.Phases[_currentPhaseIndex];
+
+            if (_phaseChanged)
+            {
+                _phaseChanged = false;
+                ApplyPattern(bulletManager, phase.Pattern);
+            }
+
+         
+            if (phase.Waypoints.Count > 0)
+            {
+                var wp = phase.Waypoints[_currentWaypointIndex];
+                var targetPos = new Vector2D<float>(wp.X - Size.X / 2f, wp.Y - Size.Y / 2f);
+                var diff = targetPos - Position;
+
+                if (diff.LengthSquared > 4.0f) 
+                {
+                
+                    if (diff.X < -2f) animator.SetState(AnimatorManager.State.MoveLeft);
+                    else if (diff.X > 2f) animator.SetState(AnimatorManager.State.MoveRight);
+                    else animator.SetState(AnimatorManager.State.Idle);
+
+                    Position = Vector2D.Lerp(Position, targetPos, phase.LerpFactor);
+                }
+                else
+                {
+                    Position = targetPos;
+                    animator.SetState(AnimatorManager.State.Idle);
+
+                    _waitTimer++;
+                    if (_waitTimer >= wp.WaitFrames)
+                    {
+                        _waitTimer = 0;
+                        _currentWaypointIndex = (_currentWaypointIndex + 1) % phase.Waypoints.Count;
+                    }
+                }
+            }
+
         
+            var center = new Vector2D<float>(Position.X + Size.X / 2f, Position.Y + Size.Y / 2f);
+            bulletManager.Offset = center;
 
+            if (TypeCollision is Sphere collision)
+            {
+                collision.c.x = center.X;
+                collision.c.y = center.Y;
+            }
+        }
 
+        private void ApplyPattern(BulletManager manager, PatternConfig p)
+        {
+            manager.PatternArrays = p.PatternArrays;
+            manager.BulletsPerArray = p.BulletsPerArray;
+            manager.ArrayAngle = p.ArrayAngle;
+            manager.SpinRate = p.SpinRate;
+            manager.SpinModificator = p.SpinModificator;
+            manager.MaxSpinRate = p.MaxSpinRate;
+            manager.InvertSpin = p.InvertSpin;
+            manager.FireRate = p.FireRate;
+            manager.BulletSpeed = p.BulletSpeed;
+            manager.BulletAcceleration = p.BulletAcceleration;
+            manager.BulletCurve = p.BulletCurve;
+        }
     }
+
+
+
+
 }
+

@@ -135,22 +135,34 @@ namespace GAMENGINE.ViewModels
 
             #endregion
 
-            Boss = new(Gl) 
+
+            #region MoveLeftBossAnimation
+
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossMoveLeft1.png", true, "BossMoveLeft1", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossMoveLeft2.png", true, "BossMoveLeft2", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossMoveLeft3.png", true, "BossMoveLeft3", Gl);
+
+            #endregion
+
+            #region MoveRightBossAnimation
+
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossMoveRight1.png", true, "BossMoveRight1", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossMoveRight2.png", true, "BossMoveRight2", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Boss/BossMoveRight3.png", true, "BossMoveRight3", Gl);
+
+            #endregion
+
+            Boss = new(Gl)
             {
+                Sprite = ResourceManager.GetTexture("BossIdle1"),
                 Position = new Vector2D<float>((float)Bounds.Width / 2f - 45f, (float)Bounds.Height / 2f - 50f),
                 Size = new Vector2D<float>(112f, 112f),
                 Rotation = 0f,
                 IsSolid = true
             };
-                    
-                    
-                    
-                    
-                    
-                    
-                    
-                    
-                    
+
+            var bossConfig = GAMENGINE.Models.State.BossPhase.BossConfig.LoadFromJson("boss_stage1.json");
+            Boss.LoadConfig(bossConfig);
 
             _bossAnimationSequence = new AnimatorManager
             {
@@ -165,7 +177,20 @@ namespace GAMENGINE.ViewModels
                                             ResourceManager.GetTexture("BossIdle8"),
                                             ResourceManager.GetTexture("BossIdle9")
                                             }
+                                    },
+                                   {AnimatorManager.State.MoveLeft, 
+                                    new[] {ResourceManager.GetTexture("BossMoveLeft1"),
+                                           ResourceManager.GetTexture("BossMoveLeft2"),
+                                           ResourceManager.GetTexture("BossMoveLeft3")
+                                           } 
+                                    },
+                                   {AnimatorManager.State.MoveRight, 
+                                    new[] {ResourceManager.GetTexture("BossMoveRight1"),
+                                           ResourceManager.GetTexture("BossMoveRight2"),
+                                           ResourceManager.GetTexture("BossMoveRight3")
+                                           } 
                                     }
+
                 },
                 entity = Boss
             };
@@ -174,6 +199,7 @@ namespace GAMENGINE.ViewModels
 
             Player = new(Gl)
             {
+                Speed = 30f,
                 Sprite = ResourceManager.GetTexture("face"),
                 Position = new Vector2D<float>(400.0f, 200.0f),
                 Size = new Vector2D<float>(60.25f, 60.75f),
@@ -195,13 +221,13 @@ namespace GAMENGINE.ViewModels
                 SpinRate = 0,
                 SpinModificator = 0,
                 BulletAcceleration = 0,
-                BulletCurve = 0.01f,
-                Sprite = ResourceManager.GetTexture("face"),
+                BulletCurve = 0f,
+                Sprite = ResourceManager.GetTexture("bullet1"),
                 Offset = new Vector2D<float>(400.0f, 205.0f),
                 DefaultAngle = 90,
-                ObjectHeight = 50,
-                ObjectWidth = 500,
-                FireRate = 10
+                ObjectHeight = 0,
+                ObjectWidth = 0,
+                FireRate = 7
             };
 
 
@@ -255,11 +281,11 @@ namespace GAMENGINE.ViewModels
                 }
             }
             _bulletManagerPlayer.Update();
-            _bulletManager.Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f);
-            _bulletManager.Update();
+            //_bulletManager.Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f);
+            
 
-            Boss.Position = new Vector2D<float>((float)Bounds.Width / 2f - 45f, (float)Bounds.Height / 2f - 50f);
-            Boss.Move(new(0,0));
+            Boss.Update(_bulletManager, _bossAnimationSequence);
+            _bulletManager.Update();
 
             foreach (var bullet in _bulletManager.bulletArray)
             {
