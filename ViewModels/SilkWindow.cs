@@ -329,6 +329,30 @@ namespace GAMENGINE.ViewModels
                     new Vector3D<float>(1.0f, 0.0f, 0.0f)
                 );
             }
+
+            foreach (var bulletPlayer in _bulletManagerPlayer.bulletArray) 
+            {
+                if (!bulletPlayer.IsActive) continue;
+                foreach (var bulletEnemy in _bulletManager.bulletArray) 
+                {
+                    if (!bulletEnemy.IsActive) continue;
+
+                    if (MathF.Abs(bulletPlayer.Position.X - bulletEnemy.Position.X) > 20f || MathF.Abs(bulletPlayer.Position.Y - bulletEnemy.Position.Y) > 20f) continue;
+
+                    bool detect = bulletPlayer.collision.Intersect(bulletEnemy.collision);
+
+                    if (detect) 
+                    {
+                        bulletPlayer.IsActive = false;
+                        bulletEnemy.IsActive = false;
+                        break;
+                    }
+
+                }
+            }
+
+
+
             _bossAnimationSequence.Update();
 
             Player.Draw(Renderer);
