@@ -49,7 +49,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
         public void Damage(float damage)
         {
             _health -= damage;
-            if (_health < 0) _health = 0;
+            if (_health < 0) _health = MaxHealth;
             Color = new Vector3D<float>(1.0f, 0.0f, 0.0f);
             _damage = true;
 

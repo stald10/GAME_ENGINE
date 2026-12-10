@@ -35,6 +35,8 @@ namespace GAMENGINE.ViewModels
 
         private AnimatorManager _bossAnimationSequence;
 
+        private AudioManager _audioManager;
+
 
         private readonly Stopwatch _stopwatch = new();
         private double _lastTime = 0;
@@ -238,6 +240,14 @@ namespace GAMENGINE.ViewModels
                 FireRate = 7
             };
 
+            _audioManager = new AudioManager
+            {
+                BackgroundMusicPath = "Sound/SURVIVAL MODE...mp3"
+            };
+
+
+            _audioManager.AudioInit();
+
             _stopwatch.Start();
             _lastTime = _stopwatch.Elapsed.TotalSeconds;
 
@@ -302,7 +312,11 @@ namespace GAMENGINE.ViewModels
 
                 if (_bulletManager.IsTarget == true) 
                 {
-                    _bulletManager.DefaultAngle = MathF.Atan2(-(Player.Position.X-Boss.Position.X),(Player.Position.Y-Boss.Position.Y)) *180.0f /MathF.PI;
+
+                    float dx = (Player.Position.X + Player.Size.X / 2f) - _bulletManager.Offset.X;
+                    float dy = (Player.Position.Y + Player.Size.Y / 2f) - _bulletManager.Offset.Y;
+
+                    _bulletManager.DefaultAngle = MathF.Atan2(-dx,dy) *180.0f /MathF.PI;
                 }
 
 
