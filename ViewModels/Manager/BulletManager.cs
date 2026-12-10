@@ -1,13 +1,19 @@
-﻿using System;
-using Silk.NET.Maths;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
-using System.Runtime.CompilerServices;
+﻿using GAMENGINE.Models.PhysModel;
 using GAMENGINE.ViewModels.Graphics;
 using GAMENGINE.ViewModels.Object.Prefabs;
+using Silk.NET.Input;
+using Silk.NET.Maths;
+using System;
+using System.Collections.Generic;
+using GAMENGINE.Models.MathModel;
+using GAMENGINE.Models.PhysModel;
+using GAMENGINE.ViewModels.Graphics;
+using GAMENGINE.ViewModels.Object;
+using System.Linq;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace GAMENGINE.ViewModels.Manager
 {
@@ -28,9 +34,11 @@ namespace GAMENGINE.ViewModels.Manager
         public float ObjectWidth { get; set; } = 20;
         public float ObjectHeight { get; set; } = 20;
         public float BulletSpeed { get; set; } = 3f;
-        public float BulletTTL { get; set; } = 350f;
+        public float BulletTTL { get; set; } = 450f;
         public float BulletAcceleration { get; set; } = 0.01f;
         public float BulletCurve { get; set; } = 0.2f;
+
+        public float Radius { get; set; } = 5f;
 
         public bool IsTarget { get; set; } = false;
 
@@ -38,6 +46,11 @@ namespace GAMENGINE.ViewModels.Manager
 
         public Texture2D Sprite { get; set; }
         public Vector2D<float> Offset { get; set; } = new(400, 300);
+
+        public float BulletSize { get; set; }
+
+        public List<float> Color = new();
+
 
         public List<Bullet> bulletArray = new();
         private int _frameTimer = 0;
@@ -86,7 +99,7 @@ namespace GAMENGINE.ViewModels.Manager
         {
             float ang = DefaultAngle + (bulletAngle * i) + (arrAngle * j) + StartAngle;
             var pos = new Vector2D<float>(Offset.X + dirX(ObjectWidth, ang), Offset.Y + dirY(ObjectHeight, ang));
-            bulletArray.Add(new Bullet(pos, ang, BulletSpeed, BulletAcceleration, BulletCurve, BulletTTL));
+            bulletArray.Add(new Bullet(pos, ang, BulletSpeed, BulletAcceleration, BulletCurve, BulletTTL, new Sphere(new Point(pos.X + Sprite.Width/2 , pos.Y + Sprite.Height/2, 0), Radius)));
         }
     }
 }

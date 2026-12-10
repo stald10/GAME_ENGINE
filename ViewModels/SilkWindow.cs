@@ -128,7 +128,18 @@ namespace GAMENGINE.ViewModels
 
             Texture = ResourceManager.LoadTexture("favicon.jpg", false, "face", Gl);
             Texture = ResourceManager.LoadTexture("Player1.png", true, "player", Gl);
-            Texture = ResourceManager.LoadTexture("SmallCircleOutlined.png", true, "bullet1", Gl);
+
+
+
+            #region
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/SmallCircleOutlined.png", true, "bullet1", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/SmallCircle.png",         true, "bullet2", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/ArrowHead.png",           true, "bullet3", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/BigCircle.png",           true, "bullet4", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/LongBullet.png",          true, "bullet5", Gl);
+            #endregion
+
+
 
 
             #region IdleBossAnimation 
@@ -237,7 +248,7 @@ namespace GAMENGINE.ViewModels
                 DefaultAngle = 90,
                 ObjectHeight = 0,
                 ObjectWidth = 0,
-                FireRate = 7
+                FireRate = 5
             };
 
             _audioManager = new AudioManager
@@ -364,8 +375,13 @@ namespace GAMENGINE.ViewModels
 
                         if (detect)
                         {
-                            bulletPlayer.IsActive = false;
-                            bulletEnemy.IsActive = false;
+
+                            bulletPlayer.Damage(0.5f);
+                            bulletEnemy.Damage(0.5f);
+
+                            if (bulletPlayer.BulletHealth <= 0) bulletPlayer.IsActive = false;
+                            if (bulletEnemy.BulletHealth <= 0) bulletEnemy.IsActive = false;
+
                             break;
                         }
 
@@ -386,9 +402,9 @@ namespace GAMENGINE.ViewModels
                 Renderer.DrawSprite(
                     _bulletManager.Sprite,
                     bullet.Position,
-                    new Vector2D<float>(16f, 16f),
+                    new Vector2D<float>(_bulletManager.BulletSize, _bulletManager.BulletSize),
                     bullet.angle,
-                    new Vector3D<float>(1.0f, 1.0f, 1.0f)
+                    new Vector3D<float>(_bulletManager.Color[0], _bulletManager.Color[1], _bulletManager.Color[2])
                 );
             }
 
@@ -400,7 +416,7 @@ namespace GAMENGINE.ViewModels
                     bullet.Position,
                     new Vector2D<float>(16f, 16f),
                     bullet.angle,
-                    new Vector3D<float>(1.0f, 0.0f, 0.0f)
+                    new Vector3D<float>(1.0f, 1.0f, 1.0f)
                 );
             }
 

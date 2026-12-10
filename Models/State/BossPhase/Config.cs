@@ -5,6 +5,7 @@ using System.Text;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Silk.NET.OpenGL;
 
 namespace GAMENGINE.Models.State.BossPhase
 {
@@ -29,6 +30,15 @@ namespace GAMENGINE.Models.State.BossPhase
         public float BulletSpeed { get; set; } = 3f;
         public float BulletAcceleration { get; set; } = 0.01f;
         public float BulletCurve { get; set; } = 0.2f;
+
+        public string SpritePattern { get; set; } = "bullet1";
+
+        public float BulletSize { get; set; } = 1f;
+
+        public float Radius { get; set; }
+
+        public List<float> Color { get; set; } = new();
+ 
 
     }
 

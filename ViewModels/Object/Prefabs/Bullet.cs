@@ -26,10 +26,13 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
 
         public Sphere collision = new();
 
+        public float BulletHealth { get => health; set => health = value; }
+
+        private float health = 1f;
 
         private float tick = 0;
 
-        public Bullet(Vector2D<float> _position, float _angle, float _speed, float _acceleration, float _curve, float _ttl) 
+        public Bullet(Vector2D<float> _position, float _angle, float _speed, float _acceleration, float _curve, float _ttl, Sphere _collsion) 
         {
             Position = _position;           
             speed = _speed;
@@ -39,9 +42,13 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             angle = _angle;
             tick = 0;
 
-            collision = new Sphere(new Point(Position.X + 8f, Position.Y + 8f, 0), 5f);
+            collision = _collsion;
         }
 
+        public void Damage(float _damage) 
+        {
+            health -= _damage;
+        }
 
         public void MoveUpdate() 
         {

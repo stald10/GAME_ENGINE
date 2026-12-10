@@ -96,6 +96,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             if (_phaseChanged)
             {
                 _phaseChanged = false;
+                bulletManager.bulletArray.Clear();
                 ApplyPattern(bulletManager, phase.Pattern);
             }
 
@@ -154,6 +155,9 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             manager.BulletSpeed = p.BulletSpeed;
             manager.BulletAcceleration = p.BulletAcceleration;
             manager.BulletCurve = p.BulletCurve;
+            manager.Sprite = ResourceManager.GetTexture($"{p.SpritePattern}");
+            manager.BulletSize = p.BulletSize;
+            manager.Color = p.Color;
         }
     }
 
