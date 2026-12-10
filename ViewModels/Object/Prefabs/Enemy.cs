@@ -7,6 +7,7 @@ using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,7 +24,11 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
         private int _currentPhaseIndex = 0;
         private int _currentWaypointIndex = 0;
         private int _waitTimer = 0;
+        private int _damageTimer = 0;
+
+        private bool _damage = false;
         private bool _phaseChanged = true;
+
 
         public Enemy(GL gl) : base(gl)
         {
@@ -45,6 +50,8 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
         {
             _health -= damage;
             if (_health < 0) _health = 0;
+            Color = new Vector3D<float>(1.0f, 0.0f, 0.0f);
+            _damage = true;
 
             System.Diagnostics.Debug.WriteLine(_health);
 
@@ -64,10 +71,24 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
                     System.Diagnostics.Debug.WriteLine($"Переход на фазу {_currentPhaseIndex + 1}!");
                 }
             }
+            
         }
 
         public void Update(BulletManager bulletManager, AnimatorManager animator)
         {
+
+
+            if (_damage) 
+            {
+                _damageTimer++;
+                if (_damageTimer >= 50) 
+                {
+                    Color = new Vector3D<float>(1.0f, 1.0f, 1.0f);
+                    _damage = false;
+                    _damageTimer = 0;
+                }
+            }
+
             if (_config == null || _config.Phases.Count == 0) return;
 
             var phase = _config.Phases[_currentPhaseIndex];
@@ -128,6 +149,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             manager.SpinModificator = p.SpinModificator;
             manager.MaxSpinRate = p.MaxSpinRate;
             manager.InvertSpin = p.InvertSpin;
+            manager.IsTarget = p.IsTarget;
             manager.FireRate = p.FireRate;
             manager.BulletSpeed = p.BulletSpeed;
             manager.BulletAcceleration = p.BulletAcceleration;

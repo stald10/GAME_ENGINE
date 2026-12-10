@@ -8,10 +8,12 @@ using GAMENGINE.Models.PhysModel;
 using GAMENGINE.ViewModels.Graphics;
 using GAMENGINE.ViewModels.Manager;
 using GAMENGINE.ViewModels.Object.Prefabs;
+using Silk.NET.Direct3D11;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 
 
@@ -32,6 +34,12 @@ namespace GAMENGINE.ViewModels
         private BulletManager _bulletManagerPlayer;
 
         private AnimatorManager _bossAnimationSequence;
+
+
+        private readonly Stopwatch _stopwatch = new();
+        private double _lastTime = 0;
+        private double _accumulator = 0;
+        private double FixedDeltaTime = 1.0f / 60.0f;
 
         private readonly HashSet<PhysicalKey> _pressedKeys = new();
 
@@ -199,7 +207,7 @@ namespace GAMENGINE.ViewModels
 
             Player = new(Gl)
             {
-                Speed = 30f,
+                Speed = 300f,
                 Sprite = ResourceManager.GetTexture("face"),
                 Position = new Vector2D<float>(400.0f, 200.0f),
                 Size = new Vector2D<float>(60.25f, 60.75f),
@@ -230,6 +238,9 @@ namespace GAMENGINE.ViewModels
                 FireRate = 7
             };
 
+            _stopwatch.Start();
+            _lastTime = _stopwatch.Elapsed.TotalSeconds;
+
 
         }
 
@@ -240,7 +251,8 @@ namespace GAMENGINE.ViewModels
             base.OnOpenGlDeinit(gl);
         }
 
-        protected override unsafe void OnOpenGlRender(GlInterface gl, int fb)
+
+        protected override void OnOpenGlRender(GlInterface gl, int fb)
         {
             Gl.ClearColor(Color.OrangeRed);
             Gl.Clear((uint)(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit));
@@ -252,53 +264,111 @@ namespace GAMENGINE.ViewModels
             Gl.Viewport(0, 0, (uint)Bounds.Width, (uint)Bounds.Height);
 
 
-            Renderer.DrawSprite(
-                ResourceManager.GetTexture("face"), 
-                new Vector2D<float> (200.0f, 200.0f),
-                new Vector2D<float> (100.0f,100.0f),
-                90.0f,
-                new Vector3D<float> (1.0f,1.0f,1.0f));
-            //Renderer.DrawSprite(
-            //    ResourceManager.GetTexture("b1"), 
-            //    new Vector2D<float> (400.0f, 200.0f),
-            //    new Vector2D<float> (50.0f,50.0f),
-            //    0f,
-            //    new Vector3D<float> (1.0f,1.0f,1.0f));
+            double currentTime = _stopwatch.Elapsed.TotalSeconds;
+            double frameTime = currentTime - _lastTime;
+            _lastTime = currentTime;
 
-            _bulletManagerPlayer.IsFiltr = false;
-            _bulletManagerPlayer.Offset = new Vector2D<float>(Player.Position.X+17, Player.Position.Y - 50);
-;
-            foreach (var key in _pressedKeys) {
-                if (Player.Position.X < 0) Player.Position = new Vector2D<float>(0,Player.Position.Y);
-                if (Player.Position.X > Bounds.Width - 50) Player.Position = new Vector2D<float>((float)(Bounds.Width - 50), Player.Position.Y);
-                if (Player.Position.Y < 0) Player.Position = new Vector2D<float>(Player.Position.X, 0);
-                if (Player.Position.Y > Bounds.Height - 70) Player.Position = new Vector2D<float>(Player.Position.X, (float)(Bounds.Height - 70));
-               
-                Player.Move(key, 0.1f);
-                if (key == PhysicalKey.M) 
+            if (frameTime > 0.25) frameTime = 0.25;
+            _accumulator += frameTime;
+
+            while (_accumulator >= FixedDeltaTime) 
+            {
+                _bulletManagerPlayer.IsFiltr = false;
+                _bulletManagerPlayer.Offset = new Vector2D<float>(Player.Position.X + 17, Player.Position.Y - 50);
+
+
+                bool isShift = _pressedKeys.Contains(PhysicalKey.ShiftLeft);
+
+
+                foreach (var key in _pressedKeys)
                 {
-                    _bulletManagerPlayer.IsFiltr = true;
-                }
-            }
-            _bulletManagerPlayer.Update();
-            //_bulletManager.Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f);
-            
+                    if (Player.Position.X < 0) Player.Position = new Vector2D<float>(0, Player.Position.Y);
+                    if (Player.Position.X > Bounds.Width - 50) Player.Position = new Vector2D<float>((float)(Bounds.Width - 50), Player.Position.Y);
+                    if (Player.Position.Y < 0) Player.Position = new Vector2D<float>(Player.Position.X, 0);
+                    if (Player.Position.Y > Bounds.Height - 70) Player.Position = new Vector2D<float>(Player.Position.X, (float)(Bounds.Height - 70));
 
-            Boss.Update(_bulletManager, _bossAnimationSequence);
-            _bulletManager.Update();
+                    Player.Move(key, isShift, (float)FixedDeltaTime);
+                    if (key == PhysicalKey.M)
+                    {
+                        _bulletManagerPlayer.IsFiltr = true;
+                    }
+                }
+                _bulletManagerPlayer.Update();
+                //_bulletManager.Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f);
+
+                Boss.Update(_bulletManager, _bossAnimationSequence);
+                Player.Update();
+                _bulletManager.Update();
+
+                if (_bulletManager.IsTarget == true) 
+                {
+                    _bulletManager.DefaultAngle = MathF.Atan2(-(Player.Position.X-Boss.Position.X),(Player.Position.Y-Boss.Position.Y)) *180.0f /MathF.PI;
+                }
+
+
+                foreach (var bullet in _bulletManager.bulletArray)
+                {
+                    if (!bullet.IsActive) continue;
+
+                    bool detect = Player.TypeCollision.Intersect(bullet.collision);
+
+                    if (detect)
+                    {
+                        Player.Damage(10f);
+                        bullet.IsActive = false;
+                        continue;
+                    }
+
+
+                }
+                foreach (var bullet in _bulletManagerPlayer.bulletArray)
+                {
+                    if (!bullet.IsActive) continue;
+
+                    bool detect = Boss.TypeCollision.Intersect(bullet.collision);
+
+                    if (detect)
+                    {
+                        Boss.Damage(0.5f);
+                        
+                        bullet.IsActive = false;
+                        continue;
+                    }
+
+                }
+
+                foreach (var bulletPlayer in _bulletManagerPlayer.bulletArray)
+                {
+                    if (!bulletPlayer.IsActive) continue;
+                    foreach (var bulletEnemy in _bulletManager.bulletArray)
+                    {
+                        if (!bulletEnemy.IsActive) continue;
+
+                        if (MathF.Abs(bulletPlayer.Position.X - bulletEnemy.Position.X) > 20f || MathF.Abs(bulletPlayer.Position.Y - bulletEnemy.Position.Y) > 20f) continue;
+
+                        bool detect = bulletPlayer.collision.Intersect(bulletEnemy.collision);
+
+                        if (detect)
+                        {
+                            bulletPlayer.IsActive = false;
+                            bulletEnemy.IsActive = false;
+                            break;
+                        }
+
+                    }
+                }
+
+
+
+                _bossAnimationSequence.Update();
+
+                _accumulator -= FixedDeltaTime;
+            }
+
 
             foreach (var bullet in _bulletManager.bulletArray)
             {
                 if (!bullet.IsActive) continue;
-
-                bool detect = Player.TypeCollision.Intersect(bullet.collision);
-
-                if (detect) {
-                    Player.Damage(10f);
-                    bullet.IsActive = false;
-                    continue;
-                };
-
                 Renderer.DrawSprite(
                     _bulletManager.Sprite,
                     bullet.Position,
@@ -307,53 +377,19 @@ namespace GAMENGINE.ViewModels
                     new Vector3D<float>(1.0f, 1.0f, 1.0f)
                 );
             }
+
             foreach (var bullet in _bulletManagerPlayer.bulletArray)
             {
                 if (!bullet.IsActive) continue;
-
-                bool detect = Boss.TypeCollision.Intersect(bullet.collision);
-
-                if (detect) 
-                {
-                    Boss.Damage(0.5f);
-                    bullet.IsActive = false;
-                    continue;
-                }
-
-
                 Renderer.DrawSprite(
-                    _bulletManager.Sprite,
+                    _bulletManagerPlayer.Sprite,
                     bullet.Position,
-                    new Vector2D<float>(16f, 16f), 
-                    bullet.angle,                  
+                    new Vector2D<float>(16f, 16f),
+                    bullet.angle,
                     new Vector3D<float>(1.0f, 0.0f, 0.0f)
                 );
             }
 
-            foreach (var bulletPlayer in _bulletManagerPlayer.bulletArray) 
-            {
-                if (!bulletPlayer.IsActive) continue;
-                foreach (var bulletEnemy in _bulletManager.bulletArray) 
-                {
-                    if (!bulletEnemy.IsActive) continue;
-
-                    if (MathF.Abs(bulletPlayer.Position.X - bulletEnemy.Position.X) > 20f || MathF.Abs(bulletPlayer.Position.Y - bulletEnemy.Position.Y) > 20f) continue;
-
-                    bool detect = bulletPlayer.collision.Intersect(bulletEnemy.collision);
-
-                    if (detect) 
-                    {
-                        bulletPlayer.IsActive = false;
-                        bulletEnemy.IsActive = false;
-                        break;
-                    }
-
-                }
-            }
-
-
-
-            _bossAnimationSequence.Update();
 
             Player.Draw(Renderer);
             Boss.Draw(Renderer);

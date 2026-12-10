@@ -24,10 +24,12 @@ namespace GAMENGINE.Models.State.BossPhase
         public float SpinModificator { get; set; } = 0.05f;
         public float MaxSpinRate { get; set; } = 10f;
         public bool InvertSpin { get; set; } = true;
+        public bool IsTarget { get; set; } = false;
         public int FireRate { get; set; } = 4;
         public float BulletSpeed { get; set; } = 3f;
         public float BulletAcceleration { get; set; } = 0.01f;
         public float BulletCurve { get; set; } = 0.2f;
+
     }
 
     public class BossPhaseConfig
