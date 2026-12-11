@@ -37,6 +37,7 @@ namespace GAMENGINE.ViewModels.Manager
         public float BulletTTL { get; set; } = 450f;
         public float BulletAcceleration { get; set; } = 0.01f;
         public float BulletCurve { get; set; } = 0.2f;
+        public List<float> BulletDamage { get; set; } = new() {10f,0.5f };
 
         public float Radius { get; set; } = 5f;
 
@@ -47,9 +48,9 @@ namespace GAMENGINE.ViewModels.Manager
         public Texture2D Sprite { get; set; }
         public Vector2D<float> Offset { get; set; } = new(400, 300);
 
-        public float BulletSize { get; set; }
+        public float BulletSize { get; set; } = 16f;
 
-        public List<float> Color = new();
+        public List<float> Color { get; set; } = new() { 1f, 1f, 1f };
 
 
         public List<Bullet> bulletArray = new();
@@ -74,14 +75,15 @@ namespace GAMENGINE.ViewModels.Manager
                     }
                 }
 
-
-                StartAngle += SpinRate;
-                SpinRate += SpinModificator;
-
-
-                if (InvertSpin && MathF.Abs(SpinRate) >= MaxSpinRate)
+                if (!IsTarget)
                 {
-                    SpinModificator = -SpinModificator;
+                    StartAngle += SpinRate;
+                    SpinRate += SpinModificator;
+
+                    if (InvertSpin && MathF.Abs(SpinRate) >= MaxSpinRate)
+                    {
+                        SpinModificator = -SpinModificator;
+                    }
                 }
             }
 
@@ -97,9 +99,18 @@ namespace GAMENGINE.ViewModels.Manager
 
         private void SpawnSingleBullet(int i, int j, float arrAngle, float bulletAngle)
         {
-            float ang = DefaultAngle + (bulletAngle * i) + (arrAngle * j) + StartAngle;
+            float baseAngle = IsTarget ? DefaultAngle : (DefaultAngle + StartAngle);
+            float spreadOffset = (PatternArrays == 1 && BulletsPerArray > 1)
+                ? -((BulletsPerArray - 1) * arrAngle) / 2f
+                : 0f;
+
+            float ang = baseAngle + spreadOffset + (bulletAngle * i) + (arrAngle * j);
             var pos = new Vector2D<float>(Offset.X + dirX(ObjectWidth, ang), Offset.Y + dirY(ObjectHeight, ang));
-            bulletArray.Add(new Bullet(pos, ang, BulletSpeed, BulletAcceleration, BulletCurve, BulletTTL, new Sphere(new Point(pos.X + Sprite.Width/2 , pos.Y + Sprite.Height/2, 0), Radius)));
+
+            float halfSize = BulletSize / 2f;
+            var sphere = new Sphere(new Point(pos.X + halfSize, pos.Y + halfSize, 0), Radius);
+
+            bulletArray.Add(new Bullet(pos, ang, BulletSpeed, BulletAcceleration, BulletCurve, BulletTTL, sphere));
         }
     }
 }

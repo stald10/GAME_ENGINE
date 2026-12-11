@@ -18,6 +18,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
     {
         public float Health { get => _health; set => _health = value; }
         public float MaxHealth { get; private set; } = 100f;
+        public int CurrentPhase { get => _currentPhaseIndex; }
 
         private float _health = 100f;
         private BossConfig? _config;
@@ -97,6 +98,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             {
                 _phaseChanged = false;
                 bulletManager.bulletArray.Clear();
+                bulletManager.StartAngle = 0f;
                 ApplyPattern(bulletManager, phase.Pattern);
             }
 
@@ -156,8 +158,10 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             manager.BulletAcceleration = p.BulletAcceleration;
             manager.BulletCurve = p.BulletCurve;
             manager.Sprite = ResourceManager.GetTexture($"{p.SpritePattern}");
-            manager.BulletSize = p.BulletSize;
-            manager.Color = p.Color;
+            manager.BulletSize = p.BulletSize > 0 ? p.BulletSize : 16f;
+            manager.Radius = p.Radius > 0 ? p.Radius : 5f;
+            manager.Color = (p.Color != null && p.Color.Count >= 3) ? p.Color : new() { 1f, 1f, 1f };
+            manager.BulletDamage = p.BulletDamage;
         }
     }
 

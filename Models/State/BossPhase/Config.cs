@@ -9,6 +9,9 @@ using Silk.NET.OpenGL;
 
 namespace GAMENGINE.Models.State.BossPhase
 {
+    public interface IGameConfig { }
+
+
     public class WaypointConfig
     {
         public float X { get; set; }
@@ -37,6 +40,8 @@ namespace GAMENGINE.Models.State.BossPhase
 
         public float Radius { get; set; }
 
+        public List<float> BulletDamage { get; set; } = new() { 10f, 0.5f}; //Первый параметр - урон по entity; второй параметр урон по пульке
+
         public List<float> Color { get; set; } = new();
  
 
@@ -50,17 +55,37 @@ namespace GAMENGINE.Models.State.BossPhase
         public PatternConfig Pattern { get; set; } = new();
     }
 
-    public class BossConfig
+    public class PlayerPowerUpConfig 
+    {
+        public int BossPhase { get; set; }
+        public PatternConfig Pattern { get; set; } = new(); 
+    }
+
+    public class JSONReader<T> where T : IGameConfig, new()
+    {
+        public  static T LoadFromJson(string filePath)
+        {
+            string json = File.ReadAllText(filePath);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return JsonSerializer.Deserialize<T>(json, options) ?? new T();
+        }
+    }
+
+
+    public class BossConfig : IGameConfig 
     {
         public string Name { get; set; } = "Boss";
         public float MaxHealth { get; set; } = 100f;
         public List<BossPhaseConfig> Phases { get; set; } = new();
 
-        public static BossConfig LoadFromJson(string filePath)
-        {
-            string json = File.ReadAllText(filePath);
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            return JsonSerializer.Deserialize<BossConfig>(json, options) ?? new BossConfig();
-        }
+
     }
+
+    public class PlayerConfig : IGameConfig
+    {
+        public List<PlayerPowerUpConfig> PowerUp { get; set; } = new();
+
+    }
+
+
 }

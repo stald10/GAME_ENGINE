@@ -1,21 +1,22 @@
-﻿using GAMENGINE.ViewModels.Object;
+﻿using Avalonia.Input;
+using Avalonia.OpenGL.Controls;
+using GAMENGINE.Models.MathModel;
+using GAMENGINE.Models.PhysModel;
+using GAMENGINE.Models.State.BossPhase;
+using GAMENGINE.ViewModels.Graphics;
+using GAMENGINE.ViewModels.Manager;
+using GAMENGINE.ViewModels.Object;
+using Microsoft.VisualBasic.FileIO;
+using R3;
+using Silk.NET.DXGI;
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.AccessControl;
 using System.Text;
 using System.Threading.Tasks;
-using Avalonia.Input;
-using Avalonia.OpenGL.Controls;
-using R3;
-using GAMENGINE.ViewModels.Graphics;
-using Silk.NET.Maths;
-using Silk.NET.OpenGL;
-using Microsoft.VisualBasic.FileIO;
-using GAMENGINE.Models.PhysModel;
-using GAMENGINE.Models.MathModel;
-using Silk.NET.DXGI;
-using GAMENGINE.ViewModels.Manager;
 
 namespace GAMENGINE.ViewModels.Object.Prefabs
 {
@@ -23,6 +24,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
 
     public class Player : GameObject
     {
+
         public float Health { get => health; set; }
         public float Speed { get => speed; set => speed = value; }
 
@@ -30,11 +32,21 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
         private float speed = 15;
         private int _damageTimer = 0;
 
+        private int _powerState = -1;
+
+        private PlayerConfig? _config;
+
         private bool _damage = false;
 
         public Player(GL gl) : base(gl)
         {
             TypeCollision = new Sphere(new Point(Position.X + 25f, Position.Y + 50f,0),3f);
+        }
+
+        public void LoadConfig(PlayerConfig config) 
+        {
+            _config = config;
+            _powerState = -1;
         }
 
         public void Damage(float damage) 
@@ -51,7 +63,29 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             if (health <= 0) base.Dispose();
         }
 
-        public void Update() 
+        private void ApplyPattern(BulletManager manager, PatternConfig p)
+        {
+            manager.PatternArrays = p.PatternArrays;
+            manager.BulletsPerArray = p.BulletsPerArray;
+            manager.ArrayAngle = p.ArrayAngle;
+            manager.SpinRate = p.SpinRate;
+            manager.SpinModificator = p.SpinModificator;
+            manager.MaxSpinRate = p.MaxSpinRate;
+            manager.InvertSpin = p.InvertSpin;
+            manager.IsTarget = p.IsTarget;
+            manager.DefaultAngle = 90f; 
+            manager.FireRate = p.FireRate;
+            manager.BulletSpeed = p.BulletSpeed;
+            manager.BulletAcceleration = p.BulletAcceleration;
+            manager.BulletCurve = p.BulletCurve;
+            manager.Sprite = ResourceManager.GetTexture($"{p.SpritePattern}");
+            manager.BulletSize = p.BulletSize > 0 ? p.BulletSize : 16f;
+            manager.Radius = p.Radius > 0 ? p.Radius : 6f;
+            manager.Color = (p.Color != null && p.Color.Count >= 3) ? p.Color : new() { 1f, 1f, 1f };
+            manager.BulletDamage = p.BulletDamage;
+        }
+
+        public void Update(BulletManager bulletManager, int phase) 
         {
             if (_damage)
             {
@@ -63,6 +97,18 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
                     _damageTimer = 0;
                 }
             }
+
+            var powerUp = _config!.PowerUp[phase];
+
+            int clampedPhase = System.Math.Clamp(phase, 0, _config.PowerUp.Count - 1);
+            if (clampedPhase != _powerState) 
+            {
+                bulletManager.bulletArray.Clear();
+                ApplyPattern(bulletManager, _config!.PowerUp[clampedPhase].Pattern);
+                _powerState = clampedPhase;
+            }
+
+            
         }
 
         public void Move(PhysicalKey input, bool shift ,float dt) 

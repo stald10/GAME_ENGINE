@@ -5,9 +5,11 @@ using Avalonia.OpenGL;
 using Avalonia.OpenGL.Controls;
 using Avalonia.Threading;
 using GAMENGINE.Models.PhysModel;
+using GAMENGINE.Models.State.BossPhase;
 using GAMENGINE.ViewModels.Graphics;
 using GAMENGINE.ViewModels.Manager;
 using GAMENGINE.ViewModels.Object.Prefabs;
+using GAMENGINE.Models.State.BossPhase;
 using Silk.NET.Direct3D11;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
@@ -126,7 +128,7 @@ namespace GAMENGINE.ViewModels
 
             Renderer = new SpriteRender(ResourceManager.GetShader("sprite"), Gl);
 
-            Texture = ResourceManager.LoadTexture("favicon.jpg", false, "face", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Characters/Player.png", true, "face", Gl);
             Texture = ResourceManager.LoadTexture("Player1.png", true, "player", Gl);
 
 
@@ -137,6 +139,9 @@ namespace GAMENGINE.ViewModels
             Texture = ResourceManager.LoadTexture("Texture/Bullets/ArrowHead.png",           true, "bullet3", Gl);
             Texture = ResourceManager.LoadTexture("Texture/Bullets/BigCircle.png",           true, "bullet4", Gl);
             Texture = ResourceManager.LoadTexture("Texture/Bullets/LongBullet.png",          true, "bullet5", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/bulletP1.png",            true, "bullet6", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/bulletB3.png",            true, "bullet7", Gl);
+            Texture = ResourceManager.LoadTexture("Texture/Bullets/bulletB5.png",            true, "bullet8", Gl);
             #endregion
 
 
@@ -182,8 +187,10 @@ namespace GAMENGINE.ViewModels
                 IsSolid = true
             };
 
-            var bossConfig = GAMENGINE.Models.State.BossPhase.BossConfig.LoadFromJson("boss_stage1.json");
+            var bossConfig   = JSONReader<BossConfig>.LoadFromJson("System/boss_stage1.json");
+            var playerConfig = JSONReader<PlayerConfig>.LoadFromJson("System/player_power_up.json");
             Boss.LoadConfig(bossConfig);
+            
 
             _bossAnimationSequence = new AnimatorManager
             {
@@ -228,6 +235,8 @@ namespace GAMENGINE.ViewModels
                 IsSolid = true
             };
 
+            Player.LoadConfig(playerConfig);
+
             _bulletManager = new BulletManager
             {
                 Sprite = ResourceManager.GetTexture("bullet1"), 
@@ -244,7 +253,7 @@ namespace GAMENGINE.ViewModels
                 BulletAcceleration = 0,
                 BulletCurve = 0f,
                 Sprite = ResourceManager.GetTexture("bullet1"),
-                Offset = new Vector2D<float>(400.0f, 205.0f),
+                Offset = new Vector2D<float>(Player.Position.X + Player.Size.X/2, Player.Position.Y + Player.Size.Y / 2),
                 DefaultAngle = 90,
                 ObjectHeight = 0,
                 ObjectWidth = 0,
@@ -295,7 +304,7 @@ namespace GAMENGINE.ViewModels
             while (_accumulator >= FixedDeltaTime) 
             {
                 _bulletManagerPlayer.IsFiltr = false;
-                _bulletManagerPlayer.Offset = new Vector2D<float>(Player.Position.X + 17, Player.Position.Y - 50);
+                _bulletManagerPlayer.Offset = new Vector2D<float>(Player.Position.X + Player.Size.X / 2, Player.Position.Y + Player.Size.Y / 2);
 
 
                 bool isShift = _pressedKeys.Contains(PhysicalKey.ShiftLeft);
@@ -318,16 +327,13 @@ namespace GAMENGINE.ViewModels
                 //_bulletManager.Offset = new Vector2D<float>((float)Bounds.Width / 2f, (float)Bounds.Height / 2f);
 
                 Boss.Update(_bulletManager, _bossAnimationSequence);
-                Player.Update();
+                Player.Update(_bulletManagerPlayer,Boss.CurrentPhase);
                 _bulletManager.Update();
-
-                if (_bulletManager.IsTarget == true) 
+                if (_bulletManager.IsTarget)
                 {
-
                     float dx = (Player.Position.X + Player.Size.X / 2f) - _bulletManager.Offset.X;
                     float dy = (Player.Position.Y + Player.Size.Y / 2f) - _bulletManager.Offset.Y;
-
-                    _bulletManager.DefaultAngle = MathF.Atan2(-dx,dy) *180.0f /MathF.PI;
+                    _bulletManager.DefaultAngle = MathF.Atan2(-dy, dx) * 180.0f / MathF.PI;
                 }
 
 
@@ -339,7 +345,7 @@ namespace GAMENGINE.ViewModels
 
                     if (detect)
                     {
-                        Player.Damage(10f);
+                        Player.Damage(_bulletManager.BulletDamage[0]);
                         bullet.IsActive = false;
                         continue;
                     }
@@ -354,7 +360,7 @@ namespace GAMENGINE.ViewModels
 
                     if (detect)
                     {
-                        Boss.Damage(0.5f);
+                        Boss.Damage(_bulletManagerPlayer.BulletDamage[0]);
                         
                         bullet.IsActive = false;
                         continue;
@@ -376,8 +382,8 @@ namespace GAMENGINE.ViewModels
                         if (detect)
                         {
 
-                            bulletPlayer.Damage(0.5f);
-                            bulletEnemy.Damage(0.5f);
+                            bulletPlayer.Damage(_bulletManager.BulletDamage[1]);
+                            bulletEnemy.Damage(_bulletManagerPlayer.BulletDamage[1]);
 
                             if (bulletPlayer.BulletHealth <= 0) bulletPlayer.IsActive = false;
                             if (bulletEnemy.BulletHealth <= 0) bulletEnemy.IsActive = false;
@@ -414,9 +420,9 @@ namespace GAMENGINE.ViewModels
                 Renderer.DrawSprite(
                     _bulletManagerPlayer.Sprite,
                     bullet.Position,
-                    new Vector2D<float>(16f, 16f),
+                    new Vector2D<float>(_bulletManagerPlayer.BulletSize, _bulletManagerPlayer.BulletSize),
                     bullet.angle,
-                    new Vector3D<float>(1.0f, 1.0f, 1.0f)
+                    new Vector3D<float>(_bulletManagerPlayer.Color[0], _bulletManagerPlayer.Color[1], _bulletManagerPlayer.Color[2])
                 );
             }
 
