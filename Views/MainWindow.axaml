@@ -27,12 +27,48 @@
             <vm:SilkWindow Grid.Column="1" Grid.Row="1"/>
 
             <Border Grid.Column="1" Grid.Row="1"
+                    Background="#E6121218"
+                    IsVisible="{Binding IsStartMenu}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30">
+                    <TextBlock Text="DanmakuCAT"
+                               FontSize="64" FontWeight="Black"
+                               Foreground="White" HorizontalAlignment="Center"/>
+
+                    <StackPanel Spacing="6" Margin="0,15,0,0">
+                        <DockPanel>
+                            <TextBlock Text="MUSIC VOLUME" FontSize="16" FontWeight="Bold" Foreground="LightGray"/>
+                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                       Text="{Binding MusicVolume, StringFormat='{}{0:F0}%'}"
+                                       FontSize="16" FontWeight="Bold" Foreground="White"/>
+                        </DockPanel>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume}" Foreground="Crimson"/>
+                    </StackPanel>
+
+                    <Button Content="ИГРАТЬ"
+                            Command="{Binding StartGameCommand}"
+                            FontSize="26" FontWeight="Bold"
+                            Padding="50,16" Margin="0,20,0,0"
+                            HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Grid.Row="1"
                     Background="#AA000000"
                     IsVisible="{Binding IsPaused}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20">
                     <TextBlock Text="PAUSED"
                                FontSize="54" FontWeight="Heavy"
                                Foreground="White" HorizontalAlignment="Center"/>
+
+                    <StackPanel Spacing="6" Margin="0,15,0,0">
+                        <DockPanel>
+                            <TextBlock Text="MUSIC VOLUME" FontSize="16" FontWeight="Bold" Foreground="LightGray"/>
+                            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                       Text="{Binding MusicVolume, StringFormat='{}{0:F0}%'}"
+                                       FontSize="16" FontWeight="Bold" Foreground="White"/>
+                        </DockPanel>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume}" Foreground="Crimson"/>
+                    </StackPanel>
 
                     <Button Content="Продолжить"
                             Command="{Binding TogglePauseCommand}"

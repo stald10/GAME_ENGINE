@@ -19,7 +19,6 @@ using System.Diagnostics;
 using System.Drawing;
 using R3;
 
-
 namespace GAMENGINE.ViewModels;
 
 public class SilkWindow : OpenGlControlBase
@@ -27,19 +26,14 @@ public class SilkWindow : OpenGlControlBase
     private MainWindowViewModel? _vm;
     private readonly CompositeDisposable _disposables = new();
     private GL? Gl;
-    private GAMENGINE.ViewModels.Graphics.Shader Shader;
+    private Graphics.Shader Shader;
     private Texture2D Texture;
-
     private Player Player;
     private Enemy Boss;
-
     private SpriteRender Renderer;
     private BulletManager _bulletManager;
-
     private BulletManager _bulletManagerPlayer;
-
     private AnimatorManager _bossAnimationSequence;
-
     private AudioManager _audioManager;
 
 
@@ -69,7 +63,7 @@ public class SilkWindow : OpenGlControlBase
                     return;
                 }
 
-                if (_vm?.IsPaused != true)
+                if (_vm?.IsPlaying == true)
                 {
                     _pressedKeys.Add(args.PhysicalKey);
                 }
@@ -149,9 +143,7 @@ public class SilkWindow : OpenGlControlBase
         Texture = ResourceManager.LoadTexture("Texture/Characters/Player.png", true, "face", Gl);
         Texture = ResourceManager.LoadTexture("Player1.png", true, "player", Gl);
 
-
-
-        #region
+        #region 
         Texture = ResourceManager.LoadTexture("Texture/Bullets/SmallCircleOutlined.png", true, "bullet1", Gl);
         Texture = ResourceManager.LoadTexture("Texture/Bullets/SmallCircle.png",         true, "bullet2", Gl);
         Texture = ResourceManager.LoadTexture("Texture/Bullets/ArrowHead.png",           true, "bullet3", Gl);
@@ -161,9 +153,6 @@ public class SilkWindow : OpenGlControlBase
         Texture = ResourceManager.LoadTexture("Texture/Bullets/bulletB3.png",            true, "bullet7", Gl);
         Texture = ResourceManager.LoadTexture("Texture/Bullets/bulletB5.png",            true, "bullet8", Gl);
         #endregion
-
-
-
 
         #region IdleBossAnimation 
 
@@ -178,7 +167,6 @@ public class SilkWindow : OpenGlControlBase
         Texture = ResourceManager.LoadTexture("Texture/Boss/BossIdle9.png", true, "BossIdle9", Gl);
 
         #endregion
-
 
         #region MoveLeftBossAnimation
 
@@ -241,8 +229,6 @@ public class SilkWindow : OpenGlControlBase
             entity = Boss
         };
 
-
-
         Player = new(Gl)
         {
             Speed = 300f,
@@ -255,7 +241,6 @@ public class SilkWindow : OpenGlControlBase
 
         Player.LoadConfig(playerConfig);
 
-        TryBindViewModel();
 
         _bulletManager = new BulletManager
         {
@@ -284,14 +269,12 @@ public class SilkWindow : OpenGlControlBase
         {
             BackgroundMusicPath = "Sound/SURVIVAL MODE...mp3"
         };
+        _audioManager.AudioInit(_vm != null ? _vm.MusicVolume / 100f : 0.2f, autoPlay: false);
 
-
-        _audioManager.AudioInit();
+        TryBindViewModel();
 
         _stopwatch.Start();
         _lastTime = _stopwatch.Elapsed.TotalSeconds;
-
-
     }
 
     protected override void OnOpenGlDeinit(GlInterface gl)
@@ -316,11 +299,7 @@ public class SilkWindow : OpenGlControlBase
 
     private void TryBindViewModel()
     {
-        if (_vm == null || Player == null || Boss == null)
-        {
-            Debug.WriteLine($"[Bind] Ожидание: VM={_vm != null}, Player={Player != null}, Boss={Boss != null}");
-            return;
-        }
+        if (_vm == null || Player == null || Boss == null) return;
 
         _disposables.Clear();
 
@@ -332,15 +311,24 @@ public class SilkWindow : OpenGlControlBase
         _vm.PropertyChanged -= OnViewModelPropertyChanged;
         _vm.PropertyChanged += OnViewModelPropertyChanged;
 
-        Debug.WriteLine("[Bind] Успешно связано с MainWindowViewModel!");
+        _audioManager?.SetVolume(_vm.MusicVolume / 100f);
+
+        if (_vm.IsPlaying) _audioManager?.Resume();
+        else _audioManager?.Pause();
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.IsPaused) && _vm != null)
+        if (_vm == null) return;
+
+        if (e.PropertyName == nameof(MainWindowViewModel.CurrentState) && _vm != null)
         {
-            if (_vm.IsPaused) _audioManager?.Pause();
-            else _audioManager?.Resume();
+            if (_vm.IsPlaying) _audioManager?.Resume();
+            else _audioManager?.Pause();
+        }
+        else if (e.PropertyName == nameof(MainWindowViewModel.MusicVolume))
+        {
+            _audioManager?.SetVolume(_vm!.MusicVolume / 100f);
         }
     }
 
@@ -360,7 +348,7 @@ public class SilkWindow : OpenGlControlBase
         double frameTime = currentTime - _lastTime;
         _lastTime = currentTime;
 
-        if (_vm?.IsPaused == true)
+        if (_vm?.IsPlaying != true)
         {
             _accumulator = 0;
         }
