@@ -13,21 +13,53 @@
         CanResize="False"
         Icon="/Assets/avalonia-logo.ico"
         Title="GAMENGINE">
+
     <Design.DataContext>
         <vm:MainWindowViewModel/>
     </Design.DataContext>
+
     <Panel>
-        <Image Source="{Binding ImageBackground}"
-               Stretch="UniformToFill"
-               HorizontalAlignment="Stretch"
-               VerticalAlignment="Stretch"/>
-        <Grid>
-            <Image Source="{Binding ImageWindowRama}"/>
-            <Grid ColumnDefinitions="50,*,395" RowDefinitions="70,*,68">
-                <GAMENGINE.ViewModels:SilkWindow Grid.Column="1" Grid.Row="1"/>
-            </Grid>
+        <Image Source="{Binding ImageBackground}" Stretch="UniformToFill"/>
+        <Image Source="{Binding ImageWindowRama}"/>
+
+        <Grid ColumnDefinitions="50,*,395" RowDefinitions="70,*,68">
+            
+            <vm:SilkWindow Grid.Column="1" Grid.Row="1"/>
+
+            <StackPanel Grid.Column="2" Grid.Row="1" Margin="30,25" Spacing="25">
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="SCORE" FontSize="20" FontWeight="Bold" Foreground="#A0A0A0"/>
+                    <TextBlock Text="{Binding Score, StringFormat='{}{0:D8}'}"
+                               FontSize="36" FontWeight="Heavy" Foreground="White"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <DockPanel>
+                        <TextBlock Text="BOSS" FontSize="20" FontWeight="Bold" Foreground="Crimson"/>
+                        <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                   Text="{Binding BossPhase, StringFormat='PHASE {0}'}"
+                                   FontSize="20" FontWeight="Bold" Foreground="Gold"/>
+                    </DockPanel>
+                    <ProgressBar Minimum="0"
+                                 Maximum="{Binding BossMaxHealth}"
+                                 Value="{Binding BossHealth}"
+                                 Height="18" Foreground="Crimson"/>
+                    <TextBlock Text="{Binding BossHealth, StringFormat='{}{0:F0}'}"
+                               HorizontalAlignment="Right" Foreground="LightGray"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6" Margin="0,30,0,0">
+                    <TextBlock Text="PLAYER HP" FontSize="20" FontWeight="Bold" Foreground="LimeGreen"/>
+                    <ProgressBar Minimum="0"
+                                 Maximum="{Binding PlayerMaxHealth}"
+                                 Value="{Binding PlayerHealth}"
+                                 Height="18" Foreground="LimeGreen"/>
+                    <TextBlock Text="{Binding PlayerHealth, StringFormat='{}{0:F0} / 100'}"
+                               HorizontalAlignment="Right" Foreground="LightGray"/>
+                </StackPanel>
+
+            </StackPanel>
         </Grid>
     </Panel>
-
-
 </Window>

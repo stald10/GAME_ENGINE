@@ -25,7 +25,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
     public class Player : GameObject
     {
 
-        public float Health { get => health; set; }
+        public ReactiveProperty<float> Health { get; } = new(100f);
         public float Speed { get => speed; set => speed = value; }
 
         private float health = 100;
@@ -51,11 +51,9 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
 
         public void Damage(float damage) 
         {
-            health -= damage;
-            System.Diagnostics.Debug.WriteLine(health);
+            Health.Value = System.Math.Max(0, Health.Value - damage);
             _damage = true;
             Color = new Vector3D<float>(1.0f, 0.0f, 0.0f);
-            //PlayerDestroy();
         }
 
         public void PlayerDestroy() 
@@ -97,8 +95,6 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
                     _damageTimer = 0;
                 }
             }
-
-            var powerUp = _config!.PowerUp[phase];
 
             int clampedPhase = System.Math.Clamp(phase, 0, _config.PowerUp.Count - 1);
             if (clampedPhase != _powerState) 

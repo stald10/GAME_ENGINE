@@ -3,6 +3,7 @@ using GAMENGINE.Models.PhysModel;
 using GAMENGINE.Models.State.BossPhase;
 using GAMENGINE.ViewModels.Manager;
 using GAMENGINE.ViewModels.Object;
+using R3;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using System;
@@ -16,13 +17,11 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
 {
     public class Enemy : GameObject
     {
-        public float Health { get => _health; set => _health = value; }
-        public float MaxHealth { get; private set; } = 100f;
-        public int CurrentPhase { get => _currentPhaseIndex; }
+        public ReactiveProperty<float> Health { get; } = new(100f);
+        public ReactiveProperty<float> MaxHealth { get; } = new(100f);
+        public ReactiveProperty<int> CurrentPhase { get; } = new(1);
 
-        private float _health = 100f;
         private BossConfig? _config;
-        private int _currentPhaseIndex = 0;
         private int _currentWaypointIndex = 0;
         private int _waitTimer = 0;
         private int _damageTimer = 0;
@@ -39,46 +38,43 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
         public void LoadConfig(BossConfig config)
         {
             _config = config;
-            MaxHealth = config.MaxHealth;
-            _health = config.MaxHealth;
-            _currentPhaseIndex = 0;
+            MaxHealth.Value = config.MaxHealth;
+            Health.Value = config.MaxHealth;
+            CurrentPhase.Value = 0;
+            Health.Value = config.MaxHealth;
+            CurrentPhase.Value = 0;
             _currentWaypointIndex = 0;
             _waitTimer = 0;
             _phaseChanged = true;
         }
 
-        public void Damage(float damage)
+        public void Damage(float damage, Action<float>? onDamageDealt = null)
         {
-            _health -= damage;
-            if (_health < 0) _health = MaxHealth;
+            Health.Value -= damage;
+            onDamageDealt?.Invoke(damage);
+
+            if (Health.Value < 0) Health.Value = MaxHealth.Value;
             Color = new Vector3D<float>(1.0f, 0.0f, 0.0f);
             _damage = true;
 
-            System.Diagnostics.Debug.WriteLine(_health);
-
             if (_config == null || _config.Phases.Count == 0) return;
 
-            
-            int nextIndex = _currentPhaseIndex + 1;
+            int nextIndex = CurrentPhase.Value + 1;
             if (nextIndex < _config.Phases.Count)
             {
-                float hpPercent = (_health / MaxHealth) * 100f;
+                float hpPercent = (Health.Value / MaxHealth.Value) * 100f;
                 if (hpPercent <= _config.Phases[nextIndex].TriggerHpPercent)
                 {
-                    _currentPhaseIndex = nextIndex;
+                    CurrentPhase.Value = nextIndex;
                     _currentWaypointIndex = 0;
                     _waitTimer = 0;
                     _phaseChanged = true;
-                    System.Diagnostics.Debug.WriteLine($"Переход на фазу {_currentPhaseIndex + 1}!");
                 }
             }
-            
         }
 
         public void Update(BulletManager bulletManager, AnimatorManager animator)
         {
-
-
             if (_damage) 
             {
                 _damageTimer++;
@@ -92,7 +88,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
 
             if (_config == null || _config.Phases.Count == 0) return;
 
-            var phase = _config.Phases[_currentPhaseIndex];
+            var phase = _config.Phases[CurrentPhase.Value];
 
             if (_phaseChanged)
             {
