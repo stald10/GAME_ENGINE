@@ -1,12 +1,14 @@
 ﻿using System;
-using NAudio.Wave;
+using System.Threading;
+using LibVLCSharp.Shared;
 
 namespace GAMENGINE.ViewModels.Manager;
 
 public class AudioManager : IDisposable
 {
-    private AudioFileReader? _audioFile;
-    private WaveOutEvent? _outDevice;
+    private Media? _media;
+    private LibVLC? _libVLC;
+    private MediaPlayer? _mediaPlayer;
     private bool _isPaused;
     private bool _isDisposed;
     private float _volume;
@@ -19,19 +21,23 @@ public class AudioManager : IDisposable
     {
         if (_isDisposed || string.IsNullOrWhiteSpace(BackgroundMusicPath)) return;
 
-        DisposeAudio();
+        if (_libVLC is not null ) DisposeAudio();
         _volume = Math.Clamp(volume, 0f, 1f);
 
-        _audioFile = new AudioFileReader(BackgroundMusicPath) { Volume = _volume };
-        _outDevice = new WaveOutEvent();
+        Core.Initialize();
 
-        _outDevice.Init(_audioFile);
-        _outDevice.PlaybackStopped += OnPlaybackStopped;
+        _libVLC = new LibVLC();
+
+        _media = new Media(_libVLC, BackgroundMusicPath, FromType.FromPath);
+        _mediaPlayer = new MediaPlayer(_media);
+
+        _mediaPlayer.EndReached += OnEndReached;
 
         if (autoPlay)
         {
             _isPaused = false;
-            _outDevice.Play();
+            _mediaPlayer.Play();
+            SetVolume(_volume);
         }
         else
         {
@@ -42,49 +48,60 @@ public class AudioManager : IDisposable
     public void SetVolume(float volume)
     {
         _volume = Math.Clamp(volume, 0f, 1f);
-        if (_audioFile != null)
+        if (_mediaPlayer != null)
         {
-            _audioFile.Volume = _volume;
+            _mediaPlayer.Volume = (int)Math.Round(_volume*100);
         }
     }
 
-    private void OnPlaybackStopped(object? sender, StoppedEventArgs e)
+    private void OnEndReached(object? sender, EventArgs e)
     {
-        if (_isPaused || _isDisposed || e.Exception != null || _audioFile == null || _outDevice == null)
+        if (_isPaused || _isDisposed ||  _mediaPlayer == null || _media == null)
             return;
 
-        _audioFile.Position = 0;
-        _outDevice.Play();
+
+        ThreadPool.QueueUserWorkItem(_ => {
+            if (!_isDisposed && !_isPaused && _mediaPlayer != null && _media != null) 
+            {
+                _mediaPlayer.Play(_media);
+                SetVolume(_volume);
+            }
+        });
+
     }
 
     public void Pause()
     {
-        if (_isPaused || _outDevice == null) return;
+        if (_isPaused || _mediaPlayer == null) return;
 
         _isPaused = true;
-        _outDevice.Pause();
+        _mediaPlayer.Pause();
     }
 
     public void Resume()
     {
-        if (!_isPaused || _outDevice == null) return;
+        if (!_isPaused || _mediaPlayer == null) return;
 
         _isPaused = false;
-        _outDevice.Play();
+        _mediaPlayer.Play();
+        SetVolume(_volume);
     }
 
     private void DisposeAudio()
     {
-        if (_outDevice != null)
+        if (_mediaPlayer != null)
         {
-            _outDevice.PlaybackStopped -= OnPlaybackStopped;
-            _outDevice.Stop();
-            _outDevice.Dispose();
-            _outDevice = null;
+            _mediaPlayer.EndReached -= OnEndReached;
+            _mediaPlayer.Stop();
+            _mediaPlayer.Dispose();
+            _mediaPlayer = null;
         }
 
-        _audioFile?.Dispose();
-        _audioFile = null;
+        _media?.Dispose();
+        _media = null;
+
+        _libVLC?.Dispose();
+        _libVLC = null;
     }
 
     public void Dispose()
