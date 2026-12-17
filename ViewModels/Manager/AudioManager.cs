@@ -78,6 +78,24 @@ public class AudioManager : IDisposable
         _mediaPlayer.Pause();
     }
 
+    public void Restart()
+    {
+        if (_isDisposed || _mediaPlayer == null) return;
+
+        _isPaused = false;
+        _mediaPlayer.Stop();
+        _mediaPlayer.Play();
+        SetVolume(_volume);
+    }
+
+    public void StopAndReset()
+    {
+        if (_isDisposed || _mediaPlayer == null) return;
+
+        _isPaused = true;
+        _mediaPlayer.Stop();
+    }
+
     public void Resume()
     {
         if (!_isPaused || _mediaPlayer == null) return;

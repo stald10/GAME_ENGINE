@@ -18,6 +18,18 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
+    <Window.Styles>
+        <Style Selector="Button.MenuBtn">
+            <Setter Property="Width" Value="300"/>
+            <Setter Property="Height" Value="56"/>
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </Window.Styles>
+
     <Panel>
         <Image Source="{Binding ImageBackground}" Stretch="UniformToFill"/>
         <Image Source="{Binding ImageWindowRama}"/>
@@ -27,9 +39,51 @@
             <vm:SilkWindow Grid.Column="1" Grid.Row="1"/>
 
             <Border Grid.Column="1" Grid.Row="1"
+                    Background="#CC0D1A12"
+                    IsVisible="{Binding IsVictory.Value}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="25">
+                    <TextBlock Text="VICTORY"
+                               FontSize="64" FontWeight="Black"
+                               Foreground="Gold" HorizontalAlignment="Center"/>
+
+                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                        <TextBlock Text="FINAL SCORE" FontSize="18" FontWeight="Bold"
+                                   Foreground="LightGray" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding Score.Value, StringFormat='{}{0:D8}'}"
+                                   FontSize="42" FontWeight="Heavy"
+                                   Foreground="White" HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Button Classes="MenuBtn" Content="ЗАНОВО" Command="{Binding RestartGameCommand}"/>
+                    <Button Classes="MenuBtn" Content="В ГЛАВНОЕ МЕНЮ" Command="{Binding ReturnToMenuCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Grid.Row="1"
+                    Background="#CC1F0A0A"
+                    IsVisible="{Binding IsGameOver.Value}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="25">
+                    <TextBlock Text="GAME OVER"
+                               FontSize="64" FontWeight="Black"
+                               Foreground="Crimson" HorizontalAlignment="Center"/>
+
+                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                        <TextBlock Text="FINAL SCORE" FontSize="18" FontWeight="Bold"
+                                   Foreground="LightGray" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding Score.Value, StringFormat='{}{0:D8}'}"
+                                   FontSize="42" FontWeight="Heavy"
+                                   Foreground="White" HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Button Classes="MenuBtn" Content="ПОПРОБОВАТЬ СНОВА" Command="{Binding RestartGameCommand}"/>
+                    <Button Classes="MenuBtn" Content="В ГЛАВНОЕ МЕНЮ" Command="{Binding ReturnToMenuCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Grid.Row="1"
                     Background="#E6121218"
-                    IsVisible="{Binding IsStartMenu}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30">
+                    IsVisible="{Binding IsStartMenu.Value}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30" Width="340">
                     <TextBlock Text="DanmakuCAT"
                                FontSize="64" FontWeight="Black"
                                Foreground="White" HorizontalAlignment="Center"/>
@@ -38,24 +92,20 @@
                         <DockPanel>
                             <TextBlock Text="MUSIC VOLUME" FontSize="16" FontWeight="Bold" Foreground="LightGray"/>
                             <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
-                                       Text="{Binding MusicVolume, StringFormat='{}{0:F0}%'}"
+                                       Text="{Binding MusicVolume.Value, StringFormat='{}{0:F0}%'}"
                                        FontSize="16" FontWeight="Bold" Foreground="White"/>
                         </DockPanel>
-                        <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume}" Foreground="Crimson"/>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume.Value}" Foreground="Crimson"/>
                     </StackPanel>
 
-                    <Button Content="ИГРАТЬ"
-                            Command="{Binding StartGameCommand}"
-                            FontSize="26" FontWeight="Bold"
-                            Padding="50,16" Margin="0,20,0,0"
-                            HorizontalAlignment="Center"/>
+                    <Button Classes="MenuBtn" Content="ИГРАТЬ" Command="{Binding StartGameCommand}"/>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="1" Grid.Row="1"
                     Background="#AA000000"
-                    IsVisible="{Binding IsPaused}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20">
+                    IsVisible="{Binding IsPaused.Value}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" Width="340">
                     <TextBlock Text="PAUSED"
                                FontSize="54" FontWeight="Heavy"
                                Foreground="White" HorizontalAlignment="Center"/>
@@ -64,16 +114,15 @@
                         <DockPanel>
                             <TextBlock Text="MUSIC VOLUME" FontSize="16" FontWeight="Bold" Foreground="LightGray"/>
                             <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
-                                       Text="{Binding MusicVolume, StringFormat='{}{0:F0}%'}"
+                                       Text="{Binding MusicVolume.Value, StringFormat='{}{0:F0}%'}"
                                        FontSize="16" FontWeight="Bold" Foreground="White"/>
                         </DockPanel>
-                        <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume}" Foreground="Crimson"/>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding MusicVolume.Value}" Foreground="Crimson"/>
                     </StackPanel>
 
-                    <Button Content="Продолжить"
-                            Command="{Binding TogglePauseCommand}"
-                            FontSize="22" Padding="24,12"
-                            HorizontalAlignment="Center"/>
+                    <Button Classes="MenuBtn" Content="ПРОДОЛЖИТЬ" Command="{Binding TogglePauseCommand}"/>
+                    <Button Classes="MenuBtn" Content="НАЧАТЬ ЗАНОВО" Command="{Binding RestartGameCommand}"/>
+                    <Button Classes="MenuBtn" Content="В ГЛАВНОЕ МЕНЮ" Command="{Binding ReturnToMenuCommand}"/>
                 </StackPanel>
             </Border>
 
@@ -81,7 +130,7 @@
 
                 <StackPanel Spacing="4">
                     <TextBlock Text="SCORE" FontSize="20" FontWeight="Bold" Foreground="#A0A0A0"/>
-                    <TextBlock Text="{Binding Score, StringFormat='{}{0:D8}'}"
+                    <TextBlock Text="{Binding Score.Value, StringFormat='{}{0:D8}'}"
                                FontSize="36" FontWeight="Heavy" Foreground="White"/>
                 </StackPanel>
 
@@ -89,24 +138,24 @@
                     <DockPanel>
                         <TextBlock Text="BOSS" FontSize="20" FontWeight="Bold" Foreground="Goldenrod"/>
                         <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right"
-                                   Text="{Binding BossPhase, StringFormat='PHASE {0}'}"
+                                   Text="{Binding BossPhase.Value, StringFormat='PHASE {0}'}"
                                    FontSize="20" FontWeight="Bold" Foreground="Gold"/>
                     </DockPanel>
                     <ProgressBar Minimum="0"
-                                 Maximum="{Binding BossMaxHealth}"
-                                 Value="{Binding BossHealth}"
+                                 Maximum="{Binding BossMaxHealth.Value}"
+                                 Value="{Binding BossHealth.Value}"
                                  Height="18" Foreground="Goldenrod"/>
-                    <TextBlock Text="{Binding BossHealth, StringFormat='{}{0:F0}'}"
+                    <TextBlock Text="{Binding BossHealth.Value, StringFormat='{}{0:F0}'}"
                                HorizontalAlignment="Right" Foreground="LightGray"/>
                 </StackPanel>
 
                 <StackPanel Spacing="6" Margin="0,-10,0,0">
                     <TextBlock Text="PLAYER HP" FontSize="20" FontWeight="Bold" Foreground="LimeGreen"/>
                     <ProgressBar Minimum="0"
-                                 Maximum="{Binding PlayerMaxHealth}"
-                                 Value="{Binding PlayerHealth}"
+                                 Maximum="{Binding PlayerMaxHealth.Value}"
+                                 Value="{Binding PlayerHealth.Value}"
                                  Height="18" Foreground="LimeGreen"/>
-                    <TextBlock Text="{Binding PlayerHealth, StringFormat='{}{0:F0} / 100'}"
+                    <TextBlock Text="{Binding PlayerHealth.Value, StringFormat='{}{0:F0} / 100'}"
                                HorizontalAlignment="Right" Foreground="LightGray"/>
                 </StackPanel>
 

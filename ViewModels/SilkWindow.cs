@@ -52,7 +52,6 @@ public class SilkWindow : OpenGlControlBase
         var topLevel = TopLevel.GetTopLevel(this);
         if (topLevel != null)
         {
-            topLevel.KeyDown += (s, args) => _pressedKeys.Add(args.PhysicalKey);
             topLevel.KeyUp += (s, args) => _pressedKeys.Remove(args.PhysicalKey);
             topLevel.KeyDown += (s, args) =>
             {
@@ -63,7 +62,7 @@ public class SilkWindow : OpenGlControlBase
                     return;
                 }
 
-                if (_vm?.IsPlaying == true)
+                if (_vm?.IsPlaying.Value == true)
                 {
                     _pressedKeys.Add(args.PhysicalKey);
                 }
@@ -269,7 +268,7 @@ public class SilkWindow : OpenGlControlBase
         {
             BackgroundMusicPath = "Sound/SURVIVAL MODE...mp3"
         };
-        _audioManager.AudioInit(_vm != null ? _vm.MusicVolume / 100f : 0.2f, autoPlay: false);
+        _audioManager.AudioInit(_vm != null ? _vm.MusicVolume.Value / 100f : 0.2f, autoPlay: false);
 
         TryBindViewModel();
 
@@ -279,10 +278,6 @@ public class SilkWindow : OpenGlControlBase
 
     protected override void OnOpenGlDeinit(GlInterface gl)
     {
-        if (_vm != null)
-        {
-            _vm.PropertyChanged -= OnViewModelPropertyChanged;
-        }
         _disposables.Dispose();
         _audioManager?.Dispose();
         Renderer.Dispose();
@@ -303,18 +298,56 @@ public class SilkWindow : OpenGlControlBase
 
         _disposables.Clear();
 
-        Player.Health.Subscribe(hp => _vm.PlayerHealth = hp).AddTo(_disposables);
-        Boss.Health.Subscribe(hp => _vm.BossHealth = hp).AddTo(_disposables);
-        Boss.MaxHealth.Subscribe(maxHp => _vm.BossMaxHealth = maxHp).AddTo(_disposables);
-        Boss.CurrentPhase.Subscribe(phase => _vm.BossPhase = phase + 1).AddTo(_disposables);
+        Player.Health.Subscribe(hp =>
+        {
+            _vm.PlayerHealth.Value = hp;
+            if (hp <= 0 && _vm.IsPlaying.Value)
+            {
+                _pressedKeys.Clear();
+                _vm.CurrentState.Value = GameState.GameOver;
+            }
+        }).AddTo(_disposables);
 
-        _vm.PropertyChanged -= OnViewModelPropertyChanged;
-        _vm.PropertyChanged += OnViewModelPropertyChanged;
+        Boss.Health.Subscribe(hp =>
+        {
+            _vm.BossHealth.Value = hp;
+            if (hp <= 0 && _vm.IsPlaying.Value)
+            {
+                _pressedKeys.Clear();
+                _vm.CurrentState.Value = GameState.Victory;
+            }
+        }).AddTo(_disposables);
 
-        _audioManager?.SetVolume(_vm.MusicVolume / 100f);
+        Boss.MaxHealth.Subscribe(maxHp => _vm.BossMaxHealth.Value = maxHp).AddTo(_disposables);
+        Boss.CurrentPhase.Subscribe(phase => _vm.BossPhase.Value = phase + 1).AddTo(_disposables);
 
-        if (_vm.IsPlaying) _audioManager?.Resume();
-        else _audioManager?.Pause();
+        _vm.CurrentState.Subscribe(state =>
+        {
+            if (state == GameState.Playing) _audioManager?.Resume();
+            else _audioManager?.Pause();
+        }).AddTo(_disposables);
+
+        _vm.MusicVolume.Subscribe(vol => _audioManager?.SetVolume(vol / 100f)).AddTo(_disposables);
+
+        _vm.RestartRequested.Subscribe(_ => ResetWorld()).AddTo(_disposables);
+    }
+
+    private void ResetWorld()
+    {
+        _pressedKeys.Clear();
+        _accumulator = 0;
+
+        _bulletManager.bulletArray.Clear();
+        _bulletManager.StartAngle = 0f;
+
+        _bulletManagerPlayer.bulletArray.Clear();
+        _bulletManagerPlayer.StartAngle = 0f;
+
+        Player.Reset(new Vector2D<float>(400.0f, 200.0f));
+        Boss.Reset(new Vector2D<float>((float)Bounds.Width / 2f - 45f, (float)Bounds.Height / 2f - 50f));
+        _bossAnimationSequence.SetState(AnimatorManager.State.Idle);
+
+        _audioManager?.StopAndReset();
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -323,12 +356,12 @@ public class SilkWindow : OpenGlControlBase
 
         if (e.PropertyName == nameof(MainWindowViewModel.CurrentState) && _vm != null)
         {
-            if (_vm.IsPlaying) _audioManager?.Resume();
+            if (_vm?.IsPlaying.CurrentValue == true) _audioManager?.Resume();
             else _audioManager?.Pause();
         }
         else if (e.PropertyName == nameof(MainWindowViewModel.MusicVolume))
         {
-            _audioManager?.SetVolume(_vm!.MusicVolume / 100f);
+            _audioManager?.SetVolume(_vm!.MusicVolume.Value / 100f);
         }
     }
 
@@ -348,7 +381,7 @@ public class SilkWindow : OpenGlControlBase
         double frameTime = currentTime - _lastTime;
         _lastTime = currentTime;
 
-        if (_vm?.IsPlaying != true)
+        if (_vm?.IsPlaying.CurrentValue != true)
         {
             _accumulator = 0;
         }

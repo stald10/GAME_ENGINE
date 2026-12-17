@@ -50,14 +50,16 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
 
         public void Damage(float damage, Action<float>? onDamageDealt = null)
         {
-            Health.Value -= damage;
-            onDamageDealt?.Invoke(damage);
+            if (Health.Value <= 0) return;
 
-            if (Health.Value < 0) Health.Value = MaxHealth.Value;
+            float actualDamage = MathF.Min(Health.Value, damage);
+            Health.Value = MathF.Max(0, Health.Value - actualDamage);
+            onDamageDealt?.Invoke(actualDamage);
+
             Color = new Vector3D<float>(1.0f, 0.0f, 0.0f);
             _damage = true;
 
-            if (_config == null || _config.Phases.Count == 0) return;
+            if (Health.Value <= 0 || _config == null || _config.Phases.Count == 0) return;
 
             int nextIndex = CurrentPhase.Value + 1;
             if (nextIndex < _config.Phases.Count)
@@ -70,6 +72,19 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
                     _waitTimer = 0;
                     _phaseChanged = true;
                 }
+            }
+        }
+
+        public void Reset(Vector2D<float> startPosition)
+        {
+            Position = startPosition;
+            Color = new Vector3D<float>(1.0f, 1.0f, 1.0f);
+            _damage = false;
+            _damageTimer = 0;
+
+            if (_config != null)
+            {
+                LoadConfig(_config);
             }
         }
 

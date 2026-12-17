@@ -26,7 +26,7 @@ namespace GAMENGINE.ViewModels.Manager
             {
                 vertexCode =  File.ReadAllText(vShaderFile, Encoding.UTF8);
                 fragmentCode =  File.ReadAllText(fShaderFile, Encoding.UTF8);
-                if (!string.IsNullOrEmpty(gShaderFile)) 
+                if (!string.IsNullOrEmpty(gShaderFile))
                 {
                     geometryCode =  File.ReadAllText(gShaderFile, Encoding.UTF8);
                 }

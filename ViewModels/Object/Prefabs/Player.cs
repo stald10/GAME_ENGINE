@@ -103,8 +103,22 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
                 ApplyPattern(bulletManager, _config!.PowerUp[clampedPhase].Pattern);
                 _powerState = clampedPhase;
             }
+        }
 
-            
+        public void Reset(Vector2D<float> startPosition)
+        {
+            Health.Value = 100f;
+            Position = startPosition;
+            Color = new Vector3D<float>(1.0f, 1.0f, 1.0f);
+            _damage = false;
+            _damageTimer = 0;
+            _powerState = -1;
+
+            if (TypeCollision is Sphere collision)
+            {
+                collision.c.x = Position.X + Size.X / 2f;
+                collision.c.y = Position.Y + Size.Y / 2f;
+            }
         }
 
         public void Move(PhysicalKey input, bool shift ,float dt) 
