@@ -1,25 +1,29 @@
-﻿using System;
-using System.Threading;
+﻿using Avalonia.Platform;
 using LibVLCSharp.Shared;
+using System;
+using System.IO;
+using System.Threading;
 
 namespace GAMENGINE.ViewModels.Manager;
 
 public class AudioManager : IDisposable
 {
     private Media? _media;
+    private StreamMediaInput? _mediaInput;
+    private MemoryStream? _audioStream;
     private LibVLC? _libVLC;
     private MediaPlayer? _mediaPlayer;
     private bool _isPaused;
     private bool _isDisposed;
     private float _volume;
 
-    public string BackgroundMusicPath { get => _BMpath; set => _BMpath = value; }
+    public Uri BackgroundMusicUri { get; set; }
 
     string _BMpath = string.Empty;
 
     public void AudioInit(float volume = 0.2f, bool autoPlay = false)
     {
-        if (_isDisposed || string.IsNullOrWhiteSpace(BackgroundMusicPath)) return;
+        if (_isDisposed || BackgroundMusicUri == null) return;
 
         if (_libVLC is not null ) DisposeAudio();
         _volume = Math.Clamp(volume, 0f, 1f);
@@ -28,7 +32,13 @@ public class AudioManager : IDisposable
 
         _libVLC = new LibVLC();
 
-        _media = new Media(_libVLC, BackgroundMusicPath, FromType.FromPath);
+        using Stream assetStream = AssetLoader.Open(BackgroundMusicUri);
+        _audioStream = new MemoryStream();
+        assetStream.CopyTo(_audioStream);
+        _audioStream.Position = 0;
+
+        _mediaInput = new StreamMediaInput(_audioStream);
+        _media = new Media(_libVLC, _mediaInput);
         _mediaPlayer = new MediaPlayer(_media);
 
         _mediaPlayer.EndReached += OnEndReached;
@@ -63,6 +73,10 @@ public class AudioManager : IDisposable
         ThreadPool.QueueUserWorkItem(_ => {
             if (!_isDisposed && !_isPaused && _mediaPlayer != null && _media != null) 
             {
+                if (_audioStream != null)
+                {
+                    _audioStream.Position = 0;
+                }
                 _mediaPlayer.Play(_media);
                 SetVolume(_volume);
             }
@@ -84,6 +98,10 @@ public class AudioManager : IDisposable
 
         _isPaused = false;
         _mediaPlayer.Stop();
+        if (_audioStream != null)
+        {
+            _audioStream.Position = 0;
+        }
         _mediaPlayer.Play();
         SetVolume(_volume);
     }
@@ -94,6 +112,10 @@ public class AudioManager : IDisposable
 
         _isPaused = true;
         _mediaPlayer.Stop();
+        if (_audioStream != null)
+        {
+            _audioStream.Position = 0;
+        }
     }
 
     public void Resume()
@@ -117,6 +139,12 @@ public class AudioManager : IDisposable
 
         _media?.Dispose();
         _media = null;
+
+        _mediaInput?.Dispose();
+        _mediaInput = null;
+
+        _audioStream?.Dispose();
+        _audioStream = null;
 
         _libVLC?.Dispose();
         _libVLC = null;

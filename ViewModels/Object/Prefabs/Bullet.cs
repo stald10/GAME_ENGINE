@@ -67,7 +67,7 @@ namespace GAMENGINE.ViewModels.Object.Prefabs
             collision.c.x = Position.X + 8f;
             collision.c.y = Position.Y + 8f;
 
-            if (tick > ttl || Position.X < -50 || Position.X > 1500 || Position.Y < -50 || Position.Y > 1500)
+            if (tick > ttl || Position.X < 0 || Position.Y < 0)
             {
                 IsActive = false;
             }

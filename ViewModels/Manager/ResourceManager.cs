@@ -1,12 +1,13 @@
-﻿using GAMENGINE.ViewModels.Graphics;
+﻿using Avalonia.Platform;
+using GAMENGINE.ViewModels.Graphics;
+using Silk.NET.OpenGL;
+using StbImageSharp;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Silk.NET.OpenGL;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using StbImageSharp;
 
 
 namespace GAMENGINE.ViewModels.Manager
@@ -16,7 +17,7 @@ namespace GAMENGINE.ViewModels.Manager
         static Dictionary<string, GAMENGINE.ViewModels.Graphics.Shader> Shaders = new();
         static Dictionary<string, Texture2D> Textures = new();
 
-        private static  GAMENGINE.ViewModels.Graphics.Shader LoadShaderFromFile(string vShaderFile, string fShaderFile, string gShaderFile, GL gl)
+        private static Graphics.Shader LoadShaderFromUri(Uri vShaderUri, Uri fShaderUri, Uri? gShaderUri, GL gl)
         {
             string vertexCode = string.Empty ;
             string fragmentCode = string.Empty;
@@ -24,16 +25,17 @@ namespace GAMENGINE.ViewModels.Manager
 
             try
             {
-                vertexCode =  File.ReadAllText(vShaderFile, Encoding.UTF8);
-                fragmentCode =  File.ReadAllText(fShaderFile, Encoding.UTF8);
-                if (!string.IsNullOrEmpty(gShaderFile))
+                vertexCode = ReadTextFromUri(vShaderUri);
+                fragmentCode = ReadTextFromUri(fShaderUri);
+                if (gShaderUri != null)
                 {
-                    geometryCode =  File.ReadAllText(gShaderFile, Encoding.UTF8);
+                    geometryCode = ReadTextFromUri(gShaderUri);
                 }
             }
-            catch (Exception) 
+            catch (Exception ex)
             {
-                Console.WriteLine("ОШИБКА|ШЕЙДЕР: Чтение файлов");
+                System.Diagnostics.Debug.WriteLine($"ОШИБКА|ШЕЙДЕР: Чтение из Uri ({ex.Message})");
+                throw;
             }
 
             GAMENGINE.ViewModels.Graphics.Shader shader = new(gl);
@@ -42,11 +44,18 @@ namespace GAMENGINE.ViewModels.Manager
 
         }
 
-        private static Texture2D LoadTextureFromFile(string file, bool alpha, GL gl) 
+        private static string ReadTextFromUri(Uri uri)
+        {
+            using Stream stream = AssetLoader.Open(uri);
+            using StreamReader reader = new(stream, Encoding.UTF8, true);
+            return reader.ReadToEnd().Trim('\uFEFF', '\u200B');
+        }
+
+        private static Texture2D LoadTextureFromUri(Uri fileUri, bool alpha, GL gl)
         {
             Texture2D texture = new(gl);
             ImageResult image;
-            Stream imageCode = File.OpenRead(file);
+            Stream imageCode = AssetLoader.Open((fileUri));
             if (alpha)
             {
                 texture.InternalFormat = GLEnum.Rgba;
@@ -61,7 +70,7 @@ namespace GAMENGINE.ViewModels.Manager
             }
 
 
-            texture.Generate((uint)image.Width, (uint)image.Height, image.Data);
+            texture.Generate((uint)(image.Width), (uint)(image.Height), image.Data);
             return texture;
 
         }
@@ -79,17 +88,17 @@ namespace GAMENGINE.ViewModels.Manager
         }
 
 
-        public static GAMENGINE.ViewModels.Graphics.Shader LoadShader(string vShaderFile, string fShaderFile, string gShaderFile, string name, GL gl) 
+        public static Graphics.Shader LoadShader(Uri vShaderUri, Uri fShaderUri, Uri? gShaderUri, string name, GL gl)
         {
-            Shaders[name] = LoadShaderFromFile(vShaderFile, fShaderFile, gShaderFile, gl);
+            Shaders[name] = LoadShaderFromUri(vShaderUri, fShaderUri, gShaderUri, gl);
             return Shaders[name];
         }
 
         public static GAMENGINE.ViewModels.Graphics.Shader GetShader(string name) => Shaders[name];
 
-        public static Texture2D LoadTexture(string file, bool alpha,string name, GL gl) 
+        public static Texture2D LoadTexture(Uri fileUri, bool alpha, string name, GL gl)
         {
-            Textures[name] = LoadTextureFromFile(file, alpha, gl);
+            Textures[name] = LoadTextureFromUri(fileUri, alpha, gl);
             return Textures[name];
         }
 

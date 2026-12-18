@@ -34,7 +34,7 @@ namespace GAMENGINE.ViewModels.Manager
         public float ObjectWidth { get; set; } = 20;
         public float ObjectHeight { get; set; } = 20;
         public float BulletSpeed { get; set; } = 3f;
-        public float BulletTTL { get; set; } = 450f;
+        public float BulletTTL { get; set; } = 500f;
         public float BulletAcceleration { get; set; } = 0.01f;
         public float BulletCurve { get; set; } = 0.2f;
         public List<float> BulletDamage { get; set; } = new() {10f,0.5f };

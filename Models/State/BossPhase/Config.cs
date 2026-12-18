@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Avalonia.Platform;
+using Silk.NET.OpenGL;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
-using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Silk.NET.OpenGL;
 
 namespace GAMENGINE.Models.State.BossPhase
 {
@@ -60,14 +61,17 @@ namespace GAMENGINE.Models.State.BossPhase
         public int BossPhase { get; set; }
         public PatternConfig Pattern { get; set; } = new(); 
     }
-
-    public class JSONReader<T> where T : IGameConfig, new()
+    public static class JSONReader<T>
     {
-        public  static T LoadFromJson(string filePath)
+        private static readonly JsonSerializerOptions Options = new()
         {
-            string json = File.ReadAllText(filePath);
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            return JsonSerializer.Deserialize<T>(json, options) ?? new T();
+            PropertyNameCaseInsensitive = true
+        };
+
+        public static T? LoadFromUri(Uri uri)
+        {
+            using Stream stream = AssetLoader.Open(uri);
+            return JsonSerializer.Deserialize<T>(stream, Options);
         }
     }
 
