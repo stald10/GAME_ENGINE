@@ -1,0 +1,114 @@
+{
+    "PowerUp": [
+        {
+            "BossPhase": 0,
+            "Pattern": {
+                "PatternArrays": 1,
+                "BulletsPerArray": 1,
+                "ArrayAngle": 0.0,
+                "SpinRate": 0.0,
+                "SpinModificator": 0.0,
+                "MaxSpinRate": 0.0,
+                "InvertSpin": false,
+                "IsTarget": false,
+                "FireRate": 6,
+                "BulletSpeed": 8.0,
+                "BulletAcceleration": 0.0,
+                "BulletCurve": 0.0,
+                "SpritePattern": "bullet6",
+                "BulletSize": 15.0,
+                "Radius": 6.0,
+                "BulletDamage": [ 0.35, 0.2 ],
+                "Color": [ 1, 1, 1.0 ]
+            }
+        },
+        {
+            "BossPhase": 1,
+            "Pattern": {
+                "PatternArrays": 1,
+                "BulletsPerArray": 2,
+                "ArrayAngle": 6.0,
+                "SpinRate": 0.0,
+                "SpinModificator": 0.0,
+                "MaxSpinRate": 0.0,
+                "InvertSpin": false,
+                "IsTarget": false,
+                "FireRate": 5,
+                "BulletSpeed": 9.0,
+                "BulletAcceleration": 0.02,
+                "BulletCurve": 0.0,
+                "SpritePattern": "bullet5",
+                "BulletSize": 16,
+                "Radius": 7.0,
+                "BulletDamage": [ 0.45, 0.3 ],
+                "Color": [ 0.3, 1.0, 0.5 ]
+            }
+        },
+        {
+            "BossPhase": 2,
+            "Pattern": {
+                "PatternArrays": 1,
+                "BulletsPerArray": 3,
+                "ArrayAngle": 8.0,
+                "SpinRate": 0.0,
+                "SpinModificator": 0.0,
+                "MaxSpinRate": 0.0,
+                "InvertSpin": false,
+                "IsTarget": false,
+                "FireRate": 4,
+                "BulletSpeed": 8.0,
+                "BulletAcceleration": 0.02,
+                "BulletCurve": 0.0,
+                "SpritePattern": "bullet7",
+                "BulletSize": 16.0,
+                "Radius": 8.0,
+                "BulletDamage": [ 0.5, 0.35 ],
+                "Color": [ 1.0, 0.9, 0.2 ]
+            }
+        },
+        {
+            "BossPhase": 3,
+            "Pattern": {
+                "PatternArrays": 1,
+                "BulletsPerArray": 4,
+                "ArrayAngle": 5,
+                "SpinRate": 0.0,
+                "SpinModificator": 0.0,
+                "MaxSpinRate": 0.0,
+                "InvertSpin": false,
+                "IsTarget": false,
+                "FireRate": 4,
+                "BulletSpeed": 10.0,
+                "BulletAcceleration": 0.025,
+                "BulletCurve": 0.0,
+                "SpritePattern": "bullet2",
+                "BulletSize": 16.0,
+                "Radius": 8.0,
+                "BulletDamage": [ 0.75, 0.25 ],
+                "Color": [ 1.0, 0.5, 0.1 ]
+            }
+        },
+        {
+            "BossPhase": 4,
+            "Pattern": {
+                "PatternArrays": 1,
+                "BulletsPerArray": 5,
+                "ArrayAngle": 6,
+                "SpinRate": 0.0,
+                "SpinModificator": 0.0,
+                "MaxSpinRate": 0.0,
+                "InvertSpin": false,
+                "IsTarget": false,
+                "FireRate": 3,
+                "BulletSpeed": 12.5,
+                "BulletAcceleration": 0.05,
+                "BulletCurve": 0.0,
+                "SpritePattern": "bullet4",
+                "BulletSize": 16.0,
+                "Radius": 8.0,
+                "BulletDamage": [ 1.25, 0.5 ],
+                "Color": [ 1.0, 0.2, 0.8 ]
+            }
+        }
+    ]
+}
